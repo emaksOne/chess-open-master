@@ -26,8 +26,7 @@ All evals printed in failure messages are labelled with their point of view (mov
 | `mate goal: leaf is not checkmate` / `…the user is mated` | A `mate` leaf must be the mating move, delivered by the user's colour. |
 | `win-queen\|win-rook\|win-material goal: no … swing` | See below. |
 | `better-position goal: eval … is below +B` | Leaf eval for the user's colour must be ≥ `--better`. Use for lines where the opponent erred. |
-| `good-position goal: eval … is below -G (user is worse)` | Sound main lines / sidelines: leaf eval for the user's colour must be ≥ `--good` (default −0.30, i.e. not worse). |
-| `tree colour is …` | `colour` disagrees with `colourFor(opening, role)`. |
+| `good-position goal: eval … is below -G` | Sound main lines / sidelines: leaf eval for the user's colour must be ≥ `--good` (default −0.30, i.e. not worse). |
 
 `neutral` moves are not label-checked.
 
