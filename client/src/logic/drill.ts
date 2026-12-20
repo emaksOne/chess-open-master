@@ -28,9 +28,12 @@ export type PlayedMove = {
 
 export type DrillSession = {
   readonly tree: RepertoireTree;
-  /** The Line picked for this drill (stats and "Open in Learning" use it). */
+  /**
+   * The Line being drilled (stats and "Open in Learning" use it): the picked one, or — once an
+   * accepted move leaves it — the drillable line actually followed.
+   */
   readonly line: Line;
-  /** Node path actually played (may leave `line.path` after an accepted alternative). */
+  /** Node path actually played (a prefix of `line.path` unless no drillable line passes through it). */
   readonly path: number[];
   readonly fen: string;
   readonly moveHistory: string[];
@@ -86,6 +89,19 @@ export function drillableLines(tree: RepertoireTree): Line[] {
       return !(usersMove && node.label === 'mistake');
     });
   });
+}
+
+function isPrefix(prefix: readonly number[], path: readonly number[]): boolean {
+  return prefix.length <= path.length && prefix.every((v, i) => path[i] === v);
+}
+
+/**
+ * The Line the drill is following at `path`: the current one while still on it, else the
+ * first drillable line through `path` — tree order puts the main continuation first.
+ */
+function followedLine(tree: RepertoireTree, line: Line, path: number[]): Line {
+  if (isPrefix(path, line.path)) return line;
+  return drillableLines(tree).find((l) => isPrefix(path, l.path)) ?? line;
 }
 
 /** The child index the drill expects next from `path`: on the line while following it, else main continuation. */
@@ -181,9 +197,11 @@ export function submitMove(session: DrillSession, move: DrillMove): SubmitResult
   }
 
   const played = playNode(session.tree, session.path, matched, session.fen, session.moveHistory);
+  const path = [...session.path, matched];
   const afterUser: DrillSession = {
     ...session,
-    path: [...session.path, matched],
+    line: followedLine(session.tree, session.line, path),
+    path,
     fen: played.fen,
     moveHistory: played.moveHistory,
     failures: 0,

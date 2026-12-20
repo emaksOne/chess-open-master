@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import Markdown from 'react-markdown';
 import { useBoard } from '../board/BoardProvider';
 import { selectionKey, type OpeningId, type Role } from '../logic/openings';
+import { shouldDrawAnnotation } from './annotateGuard';
 import { clearChat, streamChat } from './chatApi';
 import { CHAT_MODELS, type ChatModel } from './types';
 
@@ -71,8 +72,13 @@ export function ChatPanel({ opening, role, tab }: ChatPanelProps) {
               updateLast(key, (m) => ({ ...m, text: m.text + event.delta }));
               break;
             case 'annotate':
-              // Only draw if the user is still looking at this conversation.
-              if (currentKey.current === key) {
+              // Only draw if the user still looks at this conversation and position.
+              if (
+                shouldDrawAnnotation(
+                  { conversationKey: key, fen },
+                  { conversationKey: currentKey.current, fen: boardRef.current.state.fen },
+                )
+              ) {
                 boardRef.current.setAssistantAnnotation({ arrows: event.arrows, highlights: event.highlights });
               }
               break;

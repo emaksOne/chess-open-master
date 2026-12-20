@@ -107,6 +107,27 @@ describe('Drill session', () => {
     expect(result.session.line.id).toBe('damiano');
   });
 
+  it('switches the drilled line to the one actually followed after an accepted move leaves it', () => {
+    const session = startDrill({ tree: DRILL_WHITE, stats: {}, rng, lineId: 'damiano' });
+    const branched = play(session, 'e4', 'Bc4');
+    expect(branched.session.line.id).toBe('bishop-first');
+    const end = submitMove(branched.session, 'd3');
+    expect(end).toMatchObject({ kind: 'goalReached', summary: 'Quiet Italian' });
+    expect(end.session.line.id).toBe('bishop-first');
+  });
+
+  it("rejoins the main continuation when the main move is played on an alternative's line", () => {
+    const session = startDrill({ tree: DRILL_WHITE, stats: {}, rng, lineId: 'bishop-first' });
+    const result = play(session, 'e4', 'Nf3');
+    expect(result.session.line.id).toBe('main-line');
+    expect(result.kind === 'accepted' && result.reply?.san).toBe('Nc6');
+  });
+
+  it('keeps the picked line while the user stays on it', () => {
+    const session = startDrill({ tree: DRILL_WHITE, stats: {}, rng, lineId: 'damiano' });
+    expect(play(session, 'e4', 'Nf3').session.line.id).toBe('damiano');
+  });
+
   it('lets the computer move first when the user is Black, and ends on the user move', () => {
     const session = startDrill({ tree: DRILL_BLACK, stats: {}, rng, lineId: 'queen-pawn' });
     expect(session.openingMoves.map((m) => m.san)).toEqual(['d4']);
