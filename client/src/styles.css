@@ -120,3 +120,23 @@ body { margin: 0; }
 .label-mistake { color: #c81e1e; }
 .label-punish { color: #b7791f; }
 .label-neutral { color: #3e4c59; }
+
+/* Training tab */
+.training-side { display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 120px); }
+.drill-line { margin: 0; font-size: 14px; }
+.drill-moves { margin: 0; padding-left: 0; list-style: none; overflow: auto; font-size: 13px; line-height: 1.4; display: flex; flex-direction: column; gap: 6px; }
+.drill-moves li strong { margin-right: 4px; }
+.drill-status { display: flex; gap: 10px; align-items: center; min-height: 30px; font-size: 14px; }
+.drill-status button, .result-actions button, .training-side > button { padding: 5px 12px; font-size: 14px; cursor: pointer; border: 1px solid var(--border); background: #fff; border-radius: 6px; }
+.training-side > button { align-self: flex-start; }
+.revealed { font-weight: 600; color: #15803d; }
+.drill-feedback { padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+.drill-feedback.error { background: #fdecec; color: #9b1c1c; }
+.result-card { border: 2px solid var(--accent); border-radius: 8px; padding: 12px 16px; background: #f4f9ef; }
+.result-card h3 { margin: 0 0 6px; }
+.result-card p { margin: 0 0 6px; }
+.result-line { font-weight: 400; font-size: 14px; color: #52606d; }
+.result-clean { color: #15803d; }
+.result-mistakes { color: #c81e1e; }
+.result-actions { display: flex; gap: 8px; margin-top: 8px; }
+.result-actions button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }

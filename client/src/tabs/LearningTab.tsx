@@ -2,26 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Board } from '../board/Board';
 import { useBoard } from '../board/BoardProvider';
 import { createNavigator, type LearningNavigator } from '../logic/navigator';
-import { formatMove, listLines, type GoalKind, type Label } from '../logic/tree';
+import { formatMove, listLines } from '../logic/tree';
 import { getTree } from '../logic/trees';
+import { GOAL_TEXT, LABEL_TEXT } from './labels';
 import { MoveTree } from './MoveTree';
 import type { TabProps } from './types';
-
-const LABEL_TEXT: Record<Label, string> = {
-  good: 'Good move',
-  alternative: 'Good alternative',
-  mistake: 'Mistake',
-  punish: 'Punishing move',
-  neutral: '',
-};
-
-const GOAL_TEXT: Record<GoalKind, string> = {
-  mate: 'Checkmate',
-  'win-queen': 'Win the queen',
-  'win-rook': 'Win a rook',
-  'win-material': 'Win material',
-  'better-position': 'Better position',
-};
 
 function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
