@@ -10,7 +10,7 @@ import type { Annotation } from './annotations';
 import type { Colour, OpeningId, Role } from './openings';
 
 export type Label = 'good' | 'alternative' | 'mistake' | 'punish' | 'neutral';
-export type GoalKind = 'mate' | 'win-queen' | 'win-rook' | 'win-material' | 'better-position';
+export type GoalKind = 'mate' | 'win-queen' | 'win-rook' | 'win-material' | 'better-position' | 'good-position';
 export type Goal = { kind: GoalKind; summary: string };
 
 export type TreeNode = {

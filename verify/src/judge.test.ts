@@ -167,3 +167,15 @@ describe('judgeGoal: better-position', () => {
     expect(r.message).toMatch(/-0\.20/);
   });
 });
+
+describe('judgeGoal: good-position', () => {
+  it('passes when the position is roughly level for the user', () => {
+    expect(judgeGoal({ goal: goal('good-position'), user: 'black', fen: START, eval: cp(25), pv: [] }, DEFAULT_CONFIG).ok).toBe(true);
+  });
+
+  it('fails when the user is clearly worse', () => {
+    const r = judgeGoal({ goal: goal('good-position'), user: 'black', fen: START, eval: cp(60), pv: [] }, DEFAULT_CONFIG);
+    expect(r.ok).toBe(false);
+    expect(r.message).toMatch(/good-position goal/);
+  });
+});

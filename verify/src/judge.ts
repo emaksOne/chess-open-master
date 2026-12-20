@@ -22,6 +22,8 @@ export type VerifyConfig = {
   decisiveCp: number;
   /** better-position goal: eval for the user's colour must be at least this. */
   betterPositionCp: number;
+  /** good-position goal (sound line, roughly level): eval for the user's colour must be at least this (usually negative). */
+  goodPositionCp: number;
   /** Plies of the engine's principal variation played out from a material-goal leaf before counting material. */
   continuationPlies: number;
   /** Material goals: minimum material lead for the user (pawn units, P=1 N=B=3 R=5 Q=9) after the continuation… */
@@ -38,6 +40,7 @@ export const DEFAULT_CONFIG: VerifyConfig = {
   minMistakeGapCp: 75,
   decisiveCp: 500,
   betterPositionCp: 50,
+  goodPositionCp: -30,
   continuationPlies: 4,
   // win-rook allows a fork that wins the exchange-plus (e.g. Nxa8 then the knight is lost: +2).
   minMaterial: { 'win-queen': 5, 'win-rook': 2, 'win-material': 2 },
@@ -197,6 +200,13 @@ export function judgeGoal(input: GoalInput, config: VerifyConfig): Judgement {
       return {
         ok: false,
         message: `better-position goal: ${evalText} is below ${formatPawns(config.betterPositionCp)}`,
+      };
+    }
+    case 'good-position': {
+      if (evalForUser >= config.goodPositionCp) return { ok: true, message: `good-position ok: ${evalText}` };
+      return {
+        ok: false,
+        message: `good-position goal: ${evalText} is below ${formatPawns(config.goodPositionCp)} (user is worse)`,
       };
     }
   }

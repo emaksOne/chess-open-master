@@ -14,4 +14,5 @@ export const GOAL_TEXT: Record<GoalKind, string> = {
   'win-rook': 'Won a rook',
   'win-material': 'Won material',
   'better-position': 'Better position',
+  'good-position': 'Good position',
 };

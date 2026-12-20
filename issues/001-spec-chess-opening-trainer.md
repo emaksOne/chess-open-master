@@ -104,7 +104,7 @@ A local-only web app for one user that teaches and drills three openings — **V
 - **Repertoire tree** — the curated move tree for one (Opening, Role). Six in v1.
 - **Node** — one half-move in a tree.
 - **Line** — a root-to-leaf path through a tree, with an id and a name; the unit of drilling and stats.
-- **Goal** — the outcome at a line's leaf: `mate`, `win-queen`, `win-rook`, `win-material`, `better-position`, plus a short human summary.
+- **Goal** — the outcome at a line's leaf: `mate`, `win-queen`, `win-rook`, `win-material`, `better-position`, `good-position`, plus a short human summary. (`good-position` added 2026-12-20: sound main lines/sidelines that end roughly level — verified as "user not worse", eval ≥ −0.30; `better-position` (≥ +0.50) is for lines where the opponent errs.)
 - **Drill** — one Training run over one Line.
 - **Annotation** — arrows/highlights on the board; sources are `tree` and `assistant`.
 

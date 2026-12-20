@@ -16,6 +16,7 @@ const HELP = `Usage: npm run verify -- [options]
   --mistake-gap CP   mistake must be ≥ CP worse than reference (default ${DEFAULT_CONFIG.minMistakeGapCp})
   --decisive CP      a good move leaving the mover ≥ CP ahead is never flagged (default ${DEFAULT_CONFIG.decisiveCp})
   --better CP        better-position goal needs user eval ≥ CP (default ${DEFAULT_CONFIG.betterPositionCp})
+  --good CP          good-position goal needs user eval ≥ CP (default ${DEFAULT_CONFIG.goodPositionCp})
   --plies N          engine continuation played before counting material (default ${DEFAULT_CONFIG.continuationPlies})
   --tree KEY         only verify this tree, e.g. vienna:plays (repeatable)
   --verbose          print every line's moves and goal evaluation
@@ -28,6 +29,7 @@ const { values } = parseArgs({
     'mistake-gap': { type: 'string' },
     decisive: { type: 'string' },
     better: { type: 'string' },
+    good: { type: 'string' },
     plies: { type: 'string' },
     tree: { type: 'string', multiple: true },
     verbose: { type: 'boolean', default: false },
@@ -54,6 +56,7 @@ const config: VerifyConfig = {
   minMistakeGapCp: num(values['mistake-gap'], DEFAULT_CONFIG.minMistakeGapCp),
   decisiveCp: num(values.decisive, DEFAULT_CONFIG.decisiveCp),
   betterPositionCp: num(values.better, DEFAULT_CONFIG.betterPositionCp),
+  goodPositionCp: num(values.good, DEFAULT_CONFIG.goodPositionCp),
   continuationPlies: num(values.plies, DEFAULT_CONFIG.continuationPlies),
 };
 
@@ -66,7 +69,7 @@ if (trees.length === 0) {
 const started = Date.now();
 console.log(
   `Verifying ${trees.length} tree(s) at depth ${config.depth} ` +
-    `(max loss ${config.maxLossCp}cp, mistake gap ${config.minMistakeGapCp}cp, better ${config.betterPositionCp}cp)\n`,
+    `(max loss ${config.maxLossCp}cp, mistake gap ${config.minMistakeGapCp}cp, better ${config.betterPositionCp}cp, good ${config.goodPositionCp}cp)\n`,
 );
 const engine = stockfishEvaluator(config.depth);
 let failures = 0;
