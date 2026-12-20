@@ -56,3 +56,53 @@ body { margin: 0; }
 .chat { flex: 1; min-height: 0; padding: 12px; overflow: auto; }
 
 .placeholder { color: #9aa5b1; font-style: italic; }
+
+/* Learning tab */
+.learning-main { display: flex; flex-direction: column; gap: 12px; width: min(560px, 60vh); flex-shrink: 0; }
+.learning-main .board { width: 100%; }
+.nav-controls { display: flex; gap: 6px; justify-content: center; }
+.nav-controls button {
+  font-size: 18px; padding: 4px 14px; border: 1px solid var(--border); background: #fff;
+  border-radius: 6px; cursor: pointer;
+}
+.nav-controls button:disabled { opacity: 0.4; cursor: default; }
+.branch-chooser { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.branch-prompt { color: #52606d; }
+.branch-chooser .branch {
+  border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 3px 8px; cursor: pointer;
+}
+.branch-chooser .branch.selected { outline: 2px solid var(--accent); }
+.branch-name { color: #52606d; font-size: 12px; }
+.explanation {
+  border: 1px solid var(--border); border-radius: 8px; background: #fff; padding: 10px 14px; min-height: 90px;
+}
+.explanation h3 { margin: 0 0 6px; font-size: 16px; }
+.explanation p { margin: 0; line-height: 1.45; }
+.label-text { font-weight: 400; font-size: 14px; }
+.goal {
+  margin-top: 10px; padding: 8px 10px; border-radius: 6px; background: #fdf6e3; border: 1px solid #e3c770;
+}
+
+.learning-side { display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 120px); }
+.line-select { font-size: 13px; color: #52606d; }
+.line-select select { font-size: 14px; padding: 3px 6px; }
+.move-tree {
+  overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+  padding: 8px 10px; line-height: 1.9; font-size: 14px;
+}
+.move-tree .move {
+  border: none; background: none; padding: 1px 4px; margin: 0 1px; border-radius: 4px; cursor: pointer;
+  font: inherit; font-weight: 600;
+}
+.move-tree .move:hover { background: #eef2e8; }
+.move-tree .move.on-trail { text-decoration: underline; text-underline-offset: 3px; }
+.move-tree .move.current { background: var(--accent); color: #fff !important; }
+.variation { margin-left: 18px; padding-left: 8px; border-left: 2px solid var(--border); }
+.line-name { font-size: 12px; color: #52606d; font-style: italic; margin-right: 6px; }
+
+/* Move labels: green good/alternative, red mistake, gold punish */
+.label-good, .label-alternative { color: #15803d; }
+.label-alternative { font-style: italic; }
+.label-mistake { color: #c81e1e; }
+.label-punish { color: #b7791f; }
+.label-neutral { color: #3e4c59; }

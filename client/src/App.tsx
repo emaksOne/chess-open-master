@@ -19,22 +19,37 @@ function Shell() {
   const board = useBoard();
   const [selection, setSelection] = useState<Selection>({ opening: 'vienna', role: 'plays' });
   const [tab, setTab] = useState<TabId>('learning');
+  // Line the Learning tab opens on, set by "Open in Learning"; cleared by manual navigation.
+  const [learningLineId, setLearningLineId] = useState<string | undefined>();
 
   const colour = colourFor(selection.opening, selection.role);
   // Tab content is keyed by (opening, role, tab): changing any of them remounts it,
   // which resets the tab's own state. The shared board is reset explicitly.
-  const key = `${selectionKey(selection.opening, selection.role)}:${tab}`;
+  const key = `${selectionKey(selection.opening, selection.role)}:${tab}:${learningLineId ?? ''}`;
 
   const changeSelection = (next: Selection) => {
     board.reset();
+    setLearningLineId(undefined);
     setSelection(next);
   };
   const changeTab = (next: TabId) => {
     board.reset();
+    setLearningLineId(undefined);
     setTab(next);
   };
+  const openInLearning = (lineId: string) => {
+    board.reset();
+    setLearningLineId(lineId);
+    setTab('learning');
+  };
 
-  const tabProps = { opening: selection.opening, role: selection.role, colour };
+  const tabProps = {
+    opening: selection.opening,
+    role: selection.role,
+    colour,
+    lineId: tab === 'learning' ? learningLineId : undefined,
+    openInLearning,
+  };
 
   return (
     <div className="app">
