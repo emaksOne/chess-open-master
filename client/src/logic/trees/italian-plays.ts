@@ -42,70 +42,15 @@ export const italianPlays: RepertoireTree = {
                                     m(
                                       'Bd2',
                                       'good',
-                                      'Block with the bishop, offering a trade. Keeping it simple is the safe route; Nc3 leads to sharp gambits.',
-                                      [
-                                        m('Bxd2+', 'good', 'Black trades bishops.', [
-                                          m(
-                                            'Nbxd2',
-                                            'good',
-                                            'Recapture with the knight so it keeps protecting e4 from d2.',
-                                            [
-                                              m(
-                                                'd5',
-                                                'good',
-                                                'Black breaks your centre at once before you can castle and play e5.',
-                                                [
-                                                  m(
-                                                    'exd5',
-                                                    'good',
-                                                    'Take: leaving the pawn on e4 to be captured would hand Black the centre.',
-                                                    [
-                                                      m('Nxd5', 'good', 'The knight recaptures and becomes a strong central piece.', [
-                                                        m(
-                                                          'Qb3',
-                                                          'good',
-                                                          'Pile up on d5: the queen and the c4-bishop both hit the knight, which also shields f7.',
-                                                          [
-                                                            m(
-                                                              'Nce7',
-                                                              'good',
-                                                              'Black defends d5 a second time with the c6-knight.',
-                                                              [
-                                                                m(
-                                                                  'O-O',
-                                                                  'good',
-                                                                  'Castle and get the rook ready for e1. You have an isolated but active d4-pawn and easy piece play — a sound, level game.',
-                                                                  [],
-                                                                  {
-                                                                    goal: {
-                                                                      kind: 'good-position',
-                                                                      summary:
-                                                                        'Safe king, active pieces and pressure on d5: a healthy, balanced middlegame.',
-                                                                    },
-                                                                    annotation: { arrows: [{ from: 'f1', to: 'e1', color: 'blue' }] },
-                                                                  },
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ],
-                                                          {
-                                                            annotation: {
-                                                              arrows: [
-                                                                { from: 'b3', to: 'd5', color: 'green' },
-                                                                { from: 'c4', to: 'd5', color: 'green' },
-                                                              ],
-                                                            },
-                                                          },
-                                                        ),
-                                                      ]),
-                                                    ],
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
-                                          ),
-                                        ]),
-                                      ],
+                                      'Block with the bishop, offering a trade. Keeping it simple is the safe route; Nc3 leads to sharp gambits. Next: castle, develop the b1-knight to d2 or c3, and use your d4+e4 centre.',
+                                      [],
+                                      {
+                                        goal: {
+                                          kind: 'good-position',
+                                          summary: 'A broad pawn centre and easy development: a healthy, balanced middlegame.',
+                                        },
+                                        annotation: { arrows: [{ from: 'd2', to: 'b4', color: 'blue' }] },
+                                      },
                                     ),
                                   ]),
                                 ],
@@ -152,37 +97,19 @@ export const italianPlays: RepertoireTree = {
                                   'Check, keeping the bishop active instead of retreating it passively.',
                                   [
                                     m('c6', 'good', 'Black blocks and offers a second pawn to open lines.', [
-                                      m('dxc6', 'good', 'Take: the c6-pawn would otherwise chase your bishop with tempo.', [
-                                        m('bxc6', 'good', 'Black recaptures and now hits your bishop.', [
-                                          m(
-                                            'Bd3',
-                                            'good',
-                                            'The modern retreat: the bishop stays on a good diagonal and stops …e4 from gaining time.',
-                                            [
-                                              m(
-                                                'Nd5',
-                                                'good',
-                                                'Black centralises the knight, eyeing f4 and b4.',
-                                                [
-                                                  m(
-                                                    'Nf3',
-                                                    'good',
-                                                    'Bring the knight back to the centre to attack e5. You are a pawn up; Black has development — roughly level.',
-                                                    [],
-                                                    {
-                                                      goal: {
-                                                        kind: 'good-position',
-                                                        summary: 'Extra pawn against Black’s activity: a sound, balanced position.',
-                                                      },
-                                                      annotation: { arrows: [{ from: 'f3', to: 'e5', color: 'green' }] },
-                                                    },
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
-                                          ),
-                                        ]),
-                                      ]),
+                                      m(
+                                        'dxc6',
+                                        'good',
+                                        'Take: the c6-pawn would otherwise chase your bishop with tempo. After …bxc6 retreat with Bd3 (or Be2): you are a pawn up, Black has quick development — roughly level.',
+                                        [],
+                                        {
+                                          goal: {
+                                            kind: 'good-position',
+                                            summary: 'Extra pawn against Black’s activity: a sound, balanced position.',
+                                          },
+                                          annotation: { arrows: [{ from: 'b5', to: 'd3', color: 'blue' }] },
+                                        },
+                                      ),
                                     ]),
                                   ],
                                   { annotation: { arrows: [{ from: 'b5', to: 'e8', color: 'green' }] } },
@@ -206,53 +133,19 @@ export const italianPlays: RepertoireTree = {
                                       m(
                                         'Qf3+',
                                         'punish',
-                                        'Check, and the queen joins the c4-bishop against the pinned d5-knight.',
-                                        [
-                                          m(
-                                            'Ke6',
-                                            'neutral',
-                                            'The king has to guard d5 itself and walks into the centre.',
-                                            [
-                                              m(
-                                                'Nc3',
-                                                'punish',
-                                                'A third attacker on d5: the pinned knight cannot hold for long.',
-                                                [
-                                                  m(
-                                                    'Ncb4',
-                                                    'neutral',
-                                                    'Black adds a defender and eyes c2.',
-                                                    [
-                                                      m(
-                                                        'd4',
-                                                        'punish',
-                                                        'Open the centre toward the e6-king: d4 attacks e5 and frees the c1-bishop.',
-                                                        [],
-                                                        {
-                                                          goal: {
-                                                            kind: 'better-position',
-                                                            summary: 'Black’s king is stuck on e6 under a raging attack.',
-                                                          },
-                                                          annotation: {
-                                                            arrows: [{ from: 'd4', to: 'e5', color: 'green' }],
-                                                            highlights: [{ square: 'e6', color: 'red' }],
-                                                          },
-                                                        },
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ],
-                                                { annotation: { arrows: [{ from: 'c3', to: 'd5', color: 'green' }] } },
-                                              ),
-                                            ],
-                                          ),
-                                        ],
+                                        'Check, and the queen joins the c4-bishop against the pinned d5-knight. After …Ke6 Nc3 brings a third attacker; Black’s king is stuck in the centre.',
+                                        [],
                                         {
+                                          goal: {
+                                            kind: 'better-position',
+                                            summary: 'Black’s king is dragged into the open with the d5-knight pinned.',
+                                          },
                                           annotation: {
                                             arrows: [
                                               { from: 'f3', to: 'd5', color: 'green' },
                                               { from: 'c4', to: 'd5', color: 'green' },
                                             ],
+                                            highlights: [{ square: 'f7', color: 'red' }],
                                           },
                                         },
                                       ),
@@ -365,36 +258,19 @@ export const italianPlays: RepertoireTree = {
                                   'good',
                                   'Black’s best: take the knight instead of the queen.',
                                   [
-                                    m('Qxh5', 'good', 'Now your queen takes the bishop that was pinning nothing.', [
-                                      m('Nxc4', 'neutral', 'Black grabs your bishop.', [
-                                        m(
-                                          'Qb5+',
-                                          'good',
-                                          'A fork: check, and the queen also attacks the c4-knight.',
-                                          [
-                                            m('Qd7', 'neutral', 'Black blocks the check.', [
-                                              m(
-                                                'Qxc4',
-                                                'good',
-                                                'Win back the piece. You are a clean pawn up with the better development.',
-                                                [],
-                                                {
-                                                  goal: { kind: 'better-position', summary: 'A healthy extra pawn.' },
-                                                },
-                                              ),
-                                            ]),
-                                          ],
-                                          {
-                                            annotation: {
-                                              arrows: [
-                                                { from: 'b5', to: 'e8', color: 'green' },
-                                                { from: 'b5', to: 'c4', color: 'green' },
-                                              ],
-                                            },
-                                          },
-                                        ),
-                                      ]),
-                                    ]),
+                                    m(
+                                      'Qxh5',
+                                      'good',
+                                      'Your queen takes the bishop that was pinning nothing. If Black grabs your bishop with …Nxc4, Qb5+ forks king and knight and wins the piece back — you stay a clean pawn up.',
+                                      [],
+                                      {
+                                        goal: { kind: 'better-position', summary: 'A healthy extra pawn and the better development.' },
+                                        annotation: {
+                                          arrows: [{ from: 'h5', to: 'b5', color: 'blue' }],
+                                          highlights: [{ square: 'c4', color: 'red' }],
+                                        },
+                                      },
+                                    ),
                                   ],
                                   { lineName: 'Légal: 6…Nxe5' },
                                 ),

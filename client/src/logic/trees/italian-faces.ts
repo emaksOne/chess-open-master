@@ -44,23 +44,19 @@ export const italianFaces: RepertoireTree = {
                                     'Make luft for the bishop: after b4 it retreats to a7 instead of being chased to b6 and traded.',
                                     [
                                       m('a4', 'good', 'White grabs space on the queenside.', [
-                                        m('O-O', 'good', 'Castle: your king is safe and the f8-rook joins the game.', [
-                                          m('Re1', 'good', 'White supports a future d4.', [
-                                            m(
-                                              'Ba7',
-                                              'good',
-                                              'Tuck the bishop on a7: it still aims at f2 and is safe from b4 and d4. A sound, level position.',
-                                              [],
-                                              {
-                                                goal: {
-                                                  kind: 'good-position',
-                                                  summary: 'Solid centre, safe king, and a bishop on the a7–g1 diagonal: fully equal.',
-                                                },
-                                                annotation: { arrows: [{ from: 'a7', to: 'f2', color: 'green' }] },
-                                              },
-                                            ),
-                                          ]),
-                                        ]),
+                                        m(
+                                          'O-O',
+                                          'good',
+                                          'Castle: your king is safe and the f8-rook joins the game. Next …Ba7 (after a b4 or d4 push) keeps the bishop on the a7–g1 diagonal. A sound, level position.',
+                                          [],
+                                          {
+                                            goal: {
+                                              kind: 'good-position',
+                                              summary: 'Solid centre, safe king, and a bishop aiming at f2: fully equal.',
+                                            },
+                                            annotation: { arrows: [{ from: 'c5', to: 'f2', color: 'green' }] },
+                                          },
+                                        ),
                                       ]),
                                     ],
                                     { annotation: { arrows: [{ from: 'c5', to: 'a7', color: 'blue' }] } },
@@ -155,24 +151,15 @@ export const italianFaces: RepertoireTree = {
                                               m(
                                                 'Nd5',
                                                 'good',
-                                                'Centralise the knight: from d5 it eyes f4 and b4.',
-                                                [
-                                                  m('Nf3', 'good', 'White brings the knight back to attack e5.', [
-                                                    m(
-                                                      'Bd6',
-                                                      'good',
-                                                      'Defend e5 and develop. A pawn down but with active pieces and the centre — fully playable.',
-                                                      [],
-                                                      {
-                                                        goal: {
-                                                          kind: 'good-position',
-                                                          summary: 'Development and central control fully compensate for the pawn.',
-                                                        },
-                                                        annotation: { arrows: [{ from: 'd6', to: 'e5', color: 'green' }] },
-                                                      },
-                                                    ),
-                                                  ]),
-                                                ],
+                                                'Centralise the knight: from d5 it eyes f4 and b4. Next …Bd6 guards e5 — a pawn down but with active pieces and the centre, fully playable.',
+                                                [],
+                                                {
+                                                  goal: {
+                                                    kind: 'good-position',
+                                                    summary: 'Development and central control fully compensate for the pawn.',
+                                                  },
+                                                  annotation: { arrows: [{ from: 'd5', to: 'f4', color: 'green' }] },
+                                                },
                                               ),
                                             ]),
 
