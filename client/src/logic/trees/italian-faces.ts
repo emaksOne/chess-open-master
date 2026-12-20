@@ -5,7 +5,6 @@ import { m } from './author';
 export const italianFaces: RepertoireTree = {
   opening: 'italian',
   role: 'faces',
-  colour: 'black',
   intro:
     'Facing the Italian as Black: develop solidly with …Bc5 and …d6, meet 4.Ng5 against the Two Knights with 5…Na5!, ' +
     'and punish White when an early knight or bishop sortie goes too far.',

@@ -1,18 +1,13 @@
 /** Builds the default context block prepended to every user message. */
+import { colourFor, getOpening, ROLES } from '../../../client/src/logic/openings';
+import { TABS } from '../../../client/src/tabs/types';
 import type { ChatContext } from './types.js';
 
-const OPENINGS: Record<string, { name: string; playedBy: 'White' | 'Black' }> = {
-  vienna: { name: 'Vienna Gambit', playedBy: 'White' },
-  'caro-kann': { name: 'Caro-Kann Defense', playedBy: 'Black' },
-  italian: { name: 'Italian Game', playedBy: 'White' },
-};
+const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function describeRole(opening: string, role: ChatContext['role']): string {
-  const label = role === 'plays' ? 'I play it' : 'I face it';
-  const playedBy = OPENINGS[opening]?.playedBy;
-  if (!playedBy) return label;
-  const mine = role === 'plays' ? playedBy : playedBy === 'White' ? 'Black' : 'White';
-  return `${label} (I am ${mine})`;
+function describeRole({ opening, role }: ChatContext): string {
+  const label = ROLES.find((r) => r.id === role)?.label ?? role;
+  return `${label} (I am ${capitalise(colourFor(opening, role))})`;
 }
 
 /** SAN list → "1. e4 e5 2. Nc3". Assumes the history starts from the initial position. */
@@ -28,9 +23,9 @@ function formatMoves(moves: string[]): string {
 export function buildPrompt(message: string, context: ChatContext): string {
   return [
     '<context>',
-    `Opening: ${OPENINGS[context.opening]?.name ?? context.opening}`,
-    `Role: ${describeRole(context.opening, context.role)}`,
-    `Tab: ${context.tab === 'learning' ? 'Learning' : 'Training'}`,
+    `Opening: ${getOpening(context.opening).name}`,
+    `Role: ${describeRole(context)}`,
+    `Tab: ${TABS.find((t) => t.id === context.tab)?.label ?? context.tab}`,
     `FEN: ${context.fen}`,
     `Moves: ${formatMoves(context.moveHistory)}`,
     '</context>',

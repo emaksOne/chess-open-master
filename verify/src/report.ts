@@ -5,7 +5,6 @@ export function formatTreeReport(report: TreeReport, colour: string, verbose: bo
   const out: string[] = [];
   const mark = report.ok ? '✓' : '✗';
   out.push(`${mark} ${report.key} (user: ${colour}) — ${report.lines.length} lines, ${report.positions} positions`);
-  for (const f of report.treeFailures) out.push(`    ✗ ${f}`);
   for (const line of report.lines) {
     out.push(`  ${line.ok ? '✓' : '✗'} ${line.name}  [${line.goal ?? 'no goal'}]`);
     if (verbose || !line.ok) out.push(`      ${numbered(line.moves)}`);

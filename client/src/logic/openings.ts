@@ -6,6 +6,11 @@
  */
 
 export type Colour = 'white' | 'black';
+
+/** chess.js side to move (`game.turn()`) → Colour. */
+export function turnColour(turn: 'w' | 'b'): Colour {
+  return turn === 'w' ? 'white' : 'black';
+}
 export type Role = 'plays' | 'faces';
 export type OpeningId = 'vienna' | 'caro-kann' | 'italian';
 

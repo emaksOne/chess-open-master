@@ -33,7 +33,6 @@ function fakeEngine(evals: Record<string, number> = {}): Evaluator & { calls: nu
 const tree = (root: TreeNode[], colour: 'white' | 'black' = 'white'): RepertoireTree => ({
   opening: 'italian',
   role: colour === 'white' ? 'plays' : 'faces',
-  colour,
   root,
 });
 
@@ -86,12 +85,5 @@ describe('verifyTree', () => {
     expect(byName.f6.failures.map((f) => f.move)).toEqual(['1…f6']);
     expect(byName.g5.failures.map((f) => f.move)).toEqual(['1…g5']);
     expect(byName.g5.failures[0].message).toMatch(/not clearly worse than e5/);
-  });
-
-  it('flags a tree whose colour does not match (Opening, Role)', async () => {
-    const t = { ...tree([m('e4', 'good', [], { goal: better })]), colour: 'black' as const };
-    const report = await verifyTree(t, fakeEngine({ e4: 100 }), DEFAULT_CONFIG);
-    expect(report.ok).toBe(false);
-    expect(report.treeFailures[0]).toMatch(/colour/);
   });
 });

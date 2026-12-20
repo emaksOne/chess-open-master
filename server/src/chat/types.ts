@@ -1,31 +1,40 @@
-/** Chat API types — mirror the contract in spec 001 ("Chat server & API"). */
+/**
+ * Server-side validation of the chat contract. The contract's types live in the client
+ * (`client/src/chat/types.ts`); the zod schemas here are checked against them.
+ */
 import { z } from 'zod';
+import { ANNOTATION_COLOURS, type Square } from '../../../client/src/logic/annotations';
+import { OPENINGS, ROLES } from '../../../client/src/logic/openings';
+import { TABS } from '../../../client/src/tabs/types';
+import { CHAT_MODELS, type ChatContext, type ChatEvent, type ChatModel, type ChatRequest } from '../../../client/src/chat/types';
 
-export const COLOURS = ['green', 'red', 'blue'] as const;
-export const MODELS = ['sonnet', 'opus', 'haiku'] as const;
-export type ChatModel = (typeof MODELS)[number];
+export type { ChatContext, ChatEvent, ChatModel, ChatRequest };
+
+/** `[{ id }]` registry → the non-empty id tuple `z.enum` expects. */
+function ids<T extends string>(items: readonly { id: T }[]): [T, ...T[]] {
+  return items.map((i) => i.id) as [T, ...T[]];
+}
 
 export const chatContextSchema = z.object({
-  opening: z.string(),
-  role: z.enum(['plays', 'faces']),
-  tab: z.enum(['learning', 'training']),
+  opening: z.enum(ids(OPENINGS)),
+  role: z.enum(ids(ROLES)),
+  tab: z.enum(ids(TABS)),
   fen: z.string(),
   moveHistory: z.array(z.string()),
-});
-export type ChatContext = z.infer<typeof chatContextSchema>;
+}) satisfies z.ZodType<ChatContext>;
 
 export const chatRequestSchema = z.object({
   conversationKey: z.string().min(1),
-  model: z.enum(MODELS),
+  model: z.enum(ids(CHAT_MODELS)),
   message: z.string().min(1),
   context: chatContextSchema,
-});
-export type ChatRequest = z.infer<typeof chatRequestSchema>;
+}) satisfies z.ZodType<ChatRequest>;
 
 export const clearRequestSchema = z.object({ conversationKey: z.string().min(1) });
 
-const square = z.string().regex(/^[a-h][1-8]$/, 'a square like "e4"');
-const colour = z.enum(COLOURS);
+/** A board square; the regex keeps the tool's JSON schema simple for the model. */
+const square = z.string().regex(/^[a-h][1-8]$/, 'a square like "e4"') as unknown as z.ZodType<Square>;
+const colour = z.enum(ANNOTATION_COLOURS);
 
 /** Input shape of the `annotate_board` tool (zod raw shape, as the Agent SDK `tool()` expects). */
 export const annotateInputShape = {
@@ -39,13 +48,3 @@ export const annotateInputShape = {
     .describe('Squares to highlight, e.g. {square:"f7",color:"red"}'),
 };
 export type AnnotateInput = z.infer<z.ZodObject<typeof annotateInputShape>>;
-
-export type ChatEvent =
-  | { type: 'text'; delta: string }
-  | {
-      type: 'annotate';
-      arrows: { from: string; to: string; color: (typeof COLOURS)[number] }[];
-      highlights: { square: string; color: (typeof COLOURS)[number] }[];
-    }
-  | { type: 'done' }
-  | { type: 'error'; message: string };

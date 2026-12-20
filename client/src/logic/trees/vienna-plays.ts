@@ -5,7 +5,6 @@ import { m } from './author';
 export const viennaPlays: RepertoireTree = {
   opening: 'vienna',
   role: 'plays',
-  colour: 'white',
   intro:
     'Vienna Gambit as White: 1.e4 e5 2.Nc3 and, after 2…Nf6, 3.f4 — striking at e5 early to open the f-file and kick the f6-knight.',
   mainLineName: 'Main line: 3…d5 4.fxe5 Nxe4 5.Nf3',

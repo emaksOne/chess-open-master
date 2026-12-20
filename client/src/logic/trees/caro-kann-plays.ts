@@ -5,7 +5,6 @@ import { m } from './author';
 export const caroKannPlays: RepertoireTree = {
   opening: 'caro-kann',
   role: 'plays',
-  colour: 'black',
   intro:
     'The Caro-Kann: 1…c6 prepares …d5, so Black contests the centre with a pawn that is always protected. ' +
     'Black gets a rock-solid structure and, unlike the French, can develop the light-squared bishop before …e6.',

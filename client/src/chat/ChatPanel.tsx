@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import Markdown from 'react-markdown';
 import { useBoard } from '../board/BoardProvider';
 import { selectionKey, type OpeningId, type Role } from '../logic/openings';
+import type { TabId } from '../tabs/types';
 import { shouldDrawAnnotation } from './annotateGuard';
 import { clearChat, streamChat } from './chatApi';
 import { CHAT_MODELS, type ChatModel } from './types';
@@ -9,7 +10,7 @@ import { CHAT_MODELS, type ChatModel } from './types';
 export type ChatPanelProps = {
   opening: OpeningId;
   role: Role;
-  tab: 'learning' | 'training';
+  tab: TabId;
 };
 
 type Message = { role: 'user' | 'assistant'; text: string; error?: string };

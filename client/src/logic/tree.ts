@@ -7,7 +7,7 @@
  */
 import { Chess } from 'chess.js';
 import type { Annotation } from './annotations';
-import type { Colour, OpeningId, Role } from './openings';
+import { selectionKey, type OpeningId, type Role } from './openings';
 
 export type Label = 'good' | 'alternative' | 'mistake' | 'punish' | 'neutral';
 export type GoalKind = 'mate' | 'win-queen' | 'win-rook' | 'win-material' | 'better-position' | 'good-position';
@@ -30,8 +30,6 @@ export type TreeNode = {
 export type RepertoireTree = {
   opening: OpeningId;
   role: Role;
-  /** The user's colour for this (Opening, Role). */
-  colour: Colour;
   /** Shown at the start position. */
   intro?: string;
   /** Name of the all-first-children line. Defaults to "Main line". */
@@ -94,7 +92,7 @@ export function listLines(tree: RepertoireTree): Line[] {
 /** The Line with this id. Throws if the tree has no such line. */
 export function findLine(tree: RepertoireTree, lineId: string): Line {
   const line = listLines(tree).find((l) => l.id === lineId);
-  if (!line) throw new Error(`Unknown line "${lineId}" in ${tree.opening}:${tree.role}`);
+  if (!line) throw new Error(`Unknown line "${lineId}" in ${selectionKey(tree.opening, tree.role)}`);
   return line;
 }
 
@@ -131,21 +129,18 @@ export function childrenAt(tree: RepertoireTree, path: NodePath): TreeNode[] {
 
 /** Replays `path` with chess.js. Throws (naming the move) on an illegal move. */
 export function resolvePath(tree: RepertoireTree, path: NodePath): ResolvedPosition {
+  const node = nodeAt(tree, path);
   const game = new Chess();
   const moveHistory: string[] = [];
-  let nodes = tree.root;
-  let node: TreeNode | null = null;
-  for (const [ply, i] of path.entries()) {
-    node = nodes[i];
-    if (!node) throw new Error(`Invalid path [${path.join(',')}]: no child ${i} at ply ${ply}`);
+  for (const ply of path.keys()) {
+    const { san } = nodeAt(tree, path.slice(0, ply + 1))!;
     try {
-      moveHistory.push(game.move(node.san).san);
+      moveHistory.push(game.move(san).san);
     } catch {
       throw new Error(
-        `Illegal move ${formatMove(ply, node.san)} in ${tree.opening}:${tree.role} after [${moveHistory.join(' ')}]`,
+        `Illegal move ${formatMove(ply, san)} in ${selectionKey(tree.opening, tree.role)} after [${moveHistory.join(' ')}]`,
       );
     }
-    nodes = node.children;
   }
   return {
     path: [...path],

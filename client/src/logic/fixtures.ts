@@ -16,7 +16,6 @@ const n = (san: string, children: TreeNode[] = [], extra: Partial<TreeNode> = {}
 export const FIXTURE: RepertoireTree = {
   opening: 'italian',
   role: 'plays',
-  colour: 'white',
   intro: 'Fixture intro',
   root: [
     n('e4', [
@@ -51,7 +50,6 @@ export const FIXTURE: RepertoireTree = {
 export const DRILL_WHITE: RepertoireTree = {
   opening: 'italian',
   role: 'plays',
-  colour: 'white',
   root: [
     n('e4', [
       n('e5', [
@@ -84,7 +82,6 @@ export const DRILL_WHITE: RepertoireTree = {
 export const DRILL_BLACK: RepertoireTree = {
   opening: 'caro-kann',
   role: 'plays',
-  colour: 'black',
   root: [
     n('e4', [n('c6', [n('d4', [n('d5', [], { goal: { kind: 'better-position', summary: 'Caro-Kann centre' } })])])]),
     n('d4', [n('d5', [n('c4', [n('e6', [], { goal: { kind: 'better-position', summary: 'Solid' } })])])], {

@@ -3,6 +3,7 @@
  * Exit code 1 if anything fails. Run with --help for options.
  */
 import { parseArgs } from 'node:util';
+import { colourFor, selectionKey } from '../../client/src/logic/openings';
 import { allTrees } from '../../client/src/logic/trees/index';
 import { DEFAULT_CONFIG, type VerifyConfig } from './judge';
 import { shutdownEngine, stockfishEvaluator } from './engine';
@@ -15,8 +16,8 @@ const HELP = `Usage: npm run verify -- [options]
   --max-loss CP      good/alternative/punish may lose ≤ CP    (default ${DEFAULT_CONFIG.maxLossCp})
   --mistake-gap CP   mistake must be ≥ CP worse than reference (default ${DEFAULT_CONFIG.minMistakeGapCp})
   --decisive CP      a good move leaving the mover ≥ CP ahead is never flagged (default ${DEFAULT_CONFIG.decisiveCp})
-  --better CP        better-position goal needs user eval ≥ CP (default ${DEFAULT_CONFIG.betterPositionCp})
-  --good CP          good-position goal needs user eval ≥ CP (default ${DEFAULT_CONFIG.goodPositionCp})
+  --better CP        better-position goal needs user eval ≥ CP (default ${DEFAULT_CONFIG.minPositionCp['better-position']})
+  --good CP          good-position goal needs user eval ≥ CP (default ${DEFAULT_CONFIG.minPositionCp['good-position']})
   --plies N          engine continuation played before counting material (default ${DEFAULT_CONFIG.continuationPlies})
   --tree KEY         only verify this tree, e.g. vienna:plays (repeatable)
   --verbose          print every line's moves and goal evaluation
@@ -55,12 +56,14 @@ const config: VerifyConfig = {
   maxLossCp: num(values['max-loss'], DEFAULT_CONFIG.maxLossCp),
   minMistakeGapCp: num(values['mistake-gap'], DEFAULT_CONFIG.minMistakeGapCp),
   decisiveCp: num(values.decisive, DEFAULT_CONFIG.decisiveCp),
-  betterPositionCp: num(values.better, DEFAULT_CONFIG.betterPositionCp),
-  goodPositionCp: num(values.good, DEFAULT_CONFIG.goodPositionCp),
+  minPositionCp: {
+    'better-position': num(values.better, DEFAULT_CONFIG.minPositionCp['better-position']),
+    'good-position': num(values.good, DEFAULT_CONFIG.minPositionCp['good-position']),
+  },
   continuationPlies: num(values.plies, DEFAULT_CONFIG.continuationPlies),
 };
 
-const trees = allTrees().filter((t) => !values.tree || values.tree.includes(`${t.opening}:${t.role}`));
+const trees = allTrees().filter((t) => !values.tree || values.tree.includes(selectionKey(t.opening, t.role)));
 if (trees.length === 0) {
   console.error(`No trees match ${values.tree?.join(', ')}`);
   process.exit(2);
@@ -69,7 +72,7 @@ if (trees.length === 0) {
 const started = Date.now();
 console.log(
   `Verifying ${trees.length} tree(s) at depth ${config.depth} ` +
-    `(max loss ${config.maxLossCp}cp, mistake gap ${config.minMistakeGapCp}cp, better ${config.betterPositionCp}cp, good ${config.goodPositionCp}cp)\n`,
+    `(max loss ${config.maxLossCp}cp, mistake gap ${config.minMistakeGapCp}cp, better ${config.minPositionCp['better-position']}cp, good ${config.minPositionCp['good-position']}cp)\n`,
 );
 const engine = stockfishEvaluator(config.depth);
 let failures = 0;
@@ -77,9 +80,9 @@ let lines = 0;
 try {
   for (const tree of trees) {
     const report = await verifyTree(tree, engine, config);
-    console.log(formatTreeReport(report, tree.colour, values.verbose) + '\n');
+    console.log(formatTreeReport(report, colourFor(tree.opening, tree.role), values.verbose) + '\n');
     lines += report.lines.length;
-    failures += report.treeFailures.length + report.lines.reduce((n, l) => n + l.failures.length, 0);
+    failures += report.lines.reduce((n, l) => n + l.failures.length, 0);
   }
 } finally {
   shutdownEngine();

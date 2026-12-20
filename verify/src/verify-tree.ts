@@ -3,7 +3,7 @@
  * Engine I/O is injected as an `Evaluator`, so this runs with a fake in tests.
  */
 import { Chess } from 'chess.js';
-import { colourFor, type Colour } from '../../client/src/logic/openings';
+import { colourFor, selectionKey, turnColour } from '../../client/src/logic/openings';
 import { formatMove, listLines, type RepertoireTree, type TreeNode } from '../../client/src/logic/tree';
 import { checkmatedScore, judgeGoal, judgeLabel, type Judgement, type Score, type VerifyConfig } from './judge';
 
@@ -33,17 +33,13 @@ export type LineReport = {
 export type TreeReport = {
   key: string;
   ok: boolean;
-  treeFailures: string[];
   lines: LineReport[];
   positions: number;
 };
 
 export async function verifyTree(tree: RepertoireTree, engine: Evaluator, config: VerifyConfig): Promise<TreeReport> {
-  const key = `${tree.opening}:${tree.role}`;
-  const treeFailures: string[] = [];
-  const expected = colourFor(tree.opening, tree.role);
-  if (tree.colour !== expected) treeFailures.push(`tree colour is ${tree.colour} but (${key}) means the user plays ${expected}`);
-  const user = tree.colour;
+  const key = selectionKey(tree.opening, tree.role);
+  const user = colourFor(tree.opening, tree.role);
 
   const cache = new Map<string, Promise<Evaluation>>();
   const evaluate = (game: Chess): Promise<Evaluation> => {
@@ -51,7 +47,7 @@ export async function verifyTree(tree: RepertoireTree, engine: Evaluator, config
     let hit = cache.get(fen);
     if (!hit) {
       hit = game.isCheckmate()
-        ? Promise.resolve({ score: checkmatedScore(turnColour(game)), pv: [] })
+        ? Promise.resolve({ score: checkmatedScore(turnColour(game.turn())), pv: [] })
         : game.isGameOver()
           ? Promise.resolve({ score: { type: 'cp', value: 0 } as Score, pv: [] })
           : engine.evaluate(fen);
@@ -73,7 +69,7 @@ export async function verifyTree(tree: RepertoireTree, engine: Evaluator, config
   const walk = async (game: Chess, nodes: TreeNode[], path: number[]): Promise<void> => {
     if (nodes.length === 0) return;
     const ply = path.length;
-    const mover = turnColour(game);
+    const mover = turnColour(game.turn());
     const before = await evaluate(game);
 
     const children: { node: TreeNode; path: number[]; game: Chess; after: Evaluation }[] = [];
@@ -143,13 +139,8 @@ export async function verifyTree(tree: RepertoireTree, engine: Evaluator, config
 
   return {
     key,
-    ok: treeFailures.length === 0 && lines.every((l) => l.ok),
-    treeFailures,
+    ok: lines.every((l) => l.ok),
     lines,
     positions: cache.size,
   };
-}
-
-function turnColour(game: Chess): Colour {
-  return game.turn() === 'w' ? 'white' : 'black';
 }

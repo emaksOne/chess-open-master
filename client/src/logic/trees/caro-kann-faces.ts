@@ -5,7 +5,6 @@ import { m } from './author';
 export const caroKannFaces: RepertoireTree = {
   opening: 'caro-kann',
   role: 'faces',
-  colour: 'white',
   intro:
     'Facing the Caro-Kann: Black aims for a solid …d5 centre with the light-squared bishop developed. ' +
     'Grab space with 3.e5, play the sharp 3.f3, or develop with 3.Nc3 — and know the tricks Black can fall into.',

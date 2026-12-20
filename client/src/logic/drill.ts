@@ -10,7 +10,8 @@
 import { Chess, type Square } from 'chess.js';
 import type { Annotation } from './annotations';
 import type { Rng } from './rng';
-import { childrenAt, findLine, listLines, type Goal, type Label, type Line, type RepertoireTree } from './tree';
+import { colourFor, turnColour } from './openings';
+import { childrenAt, findLine, listLines, nodeAt, type Goal, type Label, type Line, type RepertoireTree } from './tree';
 import { pickLine, type TreeStats } from './weighting';
 
 export type DrillMove = string | { from: Square; to: Square; promotion?: string };
@@ -75,20 +76,18 @@ export const GENERIC_REJECTION = 'Not the move for this line — try again.';
 const ACCEPTED_LABELS: readonly Label[] = ['good', 'alternative', 'punish'];
 
 function userTurn(tree: RepertoireTree, fen: string): boolean {
-  return (new Chess(fen).turn() === 'w') === (tree.colour === 'white');
+  return turnColour(new Chess(fen).turn()) === colourFor(tree.opening, tree.role);
 }
 
 /** Lines worth drilling: those where the user never plays a mistake. */
 export function drillableLines(tree: RepertoireTree): Line[] {
-  return listLines(tree).filter((line) => {
-    let nodes = tree.root;
-    return line.path.every((i, ply) => {
-      const node = nodes[i];
-      nodes = node.children;
-      const usersMove = (ply % 2 === 0) === (tree.colour === 'white');
-      return !(usersMove && node.label === 'mistake');
-    });
-  });
+  const userMovesFirst = colourFor(tree.opening, tree.role) === 'white';
+  return listLines(tree).filter((line) =>
+    line.path.every((_, ply) => {
+      const usersMove = (ply % 2 === 0) === userMovesFirst;
+      return !(usersMove && nodeAt(tree, line.path.slice(0, ply + 1))?.label === 'mistake');
+    }),
+  );
 }
 
 function isPrefix(prefix: readonly number[], path: readonly number[]): boolean {
@@ -211,8 +210,7 @@ export function submitMove(session: DrillSession, move: DrillMove): SubmitResult
 
   if (childrenAt(afterReply.tree, afterReply.path).length === 0) {
     const finished = { ...afterReply, finished: true };
-    const leaf = childrenAt(session.tree, afterReply.path.slice(0, -1))[afterReply.path[afterReply.path.length - 1]];
-    const goal = leaf.goal ?? session.line.goal;
+    const goal = nodeAt(afterReply.tree, afterReply.path)?.goal ?? afterReply.line.goal;
     return {
       kind: 'goalReached',
       session: finished,

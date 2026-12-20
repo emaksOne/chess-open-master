@@ -5,7 +5,6 @@ import { m } from './author';
 export const viennaFaces: RepertoireTree = {
   opening: 'vienna',
   role: 'faces',
-  colour: 'black',
   intro:
     'Facing the Vienna Gambit as Black: meet 3.f4 with the central counter 3…d5!, or sidestep the gambit with 2…Nc6 / 2…Bc5.',
   mainLineName: 'Main line: 3…d5! 4.fxe5 Nxe4',

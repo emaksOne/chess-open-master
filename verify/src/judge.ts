@@ -5,7 +5,7 @@
  * converts Stockfish's side-to-move scores before they reach this module).
  */
 import { Chess } from 'chess.js';
-import type { Colour } from '../../client/src/logic/openings';
+import { turnColour, type Colour } from '../../client/src/logic/openings';
 import type { Goal, GoalKind, Label } from '../../client/src/logic/tree';
 
 /** `mate N`: N > 0 = White mates in N, N < 0 = Black mates in |N|. A position that is already checkmate is `checkmatedScore(...)`. */
@@ -20,10 +20,11 @@ export type VerifyConfig = {
   minMistakeGapCp: number;
   /** If the mover is still at least this far ahead after a good move, a loss is not flagged. */
   decisiveCp: number;
-  /** better-position goal: eval for the user's colour must be at least this. */
-  betterPositionCp: number;
-  /** good-position goal (sound line, roughly level): eval for the user's colour must be at least this (usually negative). */
-  goodPositionCp: number;
+  /**
+   * Position goals: eval for the user's colour must be at least this. better-position = clearly
+   * better; good-position = sound line, roughly level (usually slightly negative).
+   */
+  minPositionCp: Record<PositionGoal, number>;
   /** Plies of the engine's principal variation played out from a material-goal leaf before counting material. */
   continuationPlies: number;
   /** Material goals: minimum material lead for the user (pawn units, P=1 N=B=3 R=5 Q=9) after the continuation… */
@@ -33,14 +34,14 @@ export type VerifyConfig = {
 };
 
 export type MaterialGoal = Extract<GoalKind, 'win-queen' | 'win-rook' | 'win-material'>;
+export type PositionGoal = Extract<GoalKind, 'better-position' | 'good-position'>;
 
 export const DEFAULT_CONFIG: VerifyConfig = {
   depth: 14,
   maxLossCp: 120,
   minMistakeGapCp: 75,
   decisiveCp: 500,
-  betterPositionCp: 50,
-  goodPositionCp: -30,
+  minPositionCp: { 'better-position': 50, 'good-position': -30 },
   continuationPlies: 4,
   // win-rook allows a fork that wins the exchange-plus (e.g. Nxa8 then the knight is lost: +2).
   minMaterial: { 'win-queen': 5, 'win-rook': 2, 'win-material': 2 },
@@ -176,7 +177,7 @@ export function judgeGoal(input: GoalInput, config: VerifyConfig): Judgement {
     case 'mate': {
       const game = new Chess(fen);
       if (!game.isCheckmate()) return { ok: false, message: `mate goal: leaf is not checkmate (${evalText})` };
-      const mated: Colour = game.turn() === 'w' ? 'white' : 'black';
+      const mated = turnColour(game.turn());
       if (mated === user) return { ok: false, message: 'mate goal: leaf is checkmate but the user is mated' };
       return { ok: true, message: 'mate goal ok: checkmate' };
     }
@@ -195,19 +196,11 @@ export function judgeGoal(input: GoalInput, config: VerifyConfig): Judgement {
         message: `${goal.kind} goal: no ${MATERIAL_WORDS[goal.kind]} swing — ${detail}; need material ≥ +${config.minMaterial[goal.kind]} or eval ≥ ${formatPawns(config.minMaterialEvalCp[goal.kind])}`,
       };
     }
-    case 'better-position': {
-      if (evalForUser >= config.betterPositionCp) return { ok: true, message: `better-position ok: ${evalText}` };
-      return {
-        ok: false,
-        message: `better-position goal: ${evalText} is below ${formatPawns(config.betterPositionCp)}`,
-      };
-    }
+    case 'better-position':
     case 'good-position': {
-      if (evalForUser >= config.goodPositionCp) return { ok: true, message: `good-position ok: ${evalText}` };
-      return {
-        ok: false,
-        message: `good-position goal: ${evalText} is below ${formatPawns(config.goodPositionCp)} (user is worse)`,
-      };
+      const min = config.minPositionCp[goal.kind];
+      if (evalForUser >= min) return { ok: true, message: `${goal.kind} ok: ${evalText}` };
+      return { ok: false, message: `${goal.kind} goal: ${evalText} is below ${formatPawns(min)}` };
     }
   }
 }

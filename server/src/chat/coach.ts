@@ -7,11 +7,17 @@ import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createSdkMcpServer, query, tool, type SDKMessage } from '@anthropic-ai/claude-agent-sdk';
+import { OPENINGS } from '../../../client/src/logic/openings';
 import { annotateEvent } from './events.js';
 import { annotateInputShape, type ChatEvent, type ChatModel } from './types.js';
 
+/** "A, B or C" */
+function listOr(items: string[]): string {
+  return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}`;
+}
+
 const SYSTEM_PROMPT = `You are a friendly, expert chess-opening coach inside an opening-trainer app.
-The student studies one opening at a time (Vienna Gambit, Caro-Kann Defense or Italian Game), either playing it or facing it.
+The student studies one opening at a time (${listOr(OPENINGS.map((o) => o.name))}), either playing it or facing it.
 Every user message begins with a <context> block: the opening, the student's role and colour, the app tab (Learning or Training), the current position as FEN, and the moves played so far. Use it; never ask the student to repeat it. The FEN is the position currently on the board — reason from it carefully and only suggest legal moves.
 
 Answer in concise markdown: short paragraphs or bullet points, moves in standard algebraic notation.

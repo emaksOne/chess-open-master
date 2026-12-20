@@ -1,9 +1,4 @@
-export type TabId = 'learning' | 'training';
-
-const TABS: { id: TabId; label: string }[] = [
-  { id: 'learning', label: 'Learning' },
-  { id: 'training', label: 'Training' },
-];
+import { TABS, type TabId } from '../tabs/types';
 
 export function TabBar({ active, onChange }: { active: TabId; onChange: (tab: TabId) => void }) {
   return (

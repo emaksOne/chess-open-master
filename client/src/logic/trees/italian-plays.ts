@@ -5,7 +5,6 @@ import { m } from './author';
 export const italianPlays: RepertoireTree = {
   opening: 'italian',
   role: 'plays',
-  colour: 'white',
   intro:
     'Italian Game as White: the c4-bishop aims at f7, Black’s weakest square, then c3 and d4 build a big centre. ' +
     'Against the Two Knights you go straight for f7 with Ng5, and you learn to punish three classic mistakes.',
