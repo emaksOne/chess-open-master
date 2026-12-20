@@ -17,9 +17,13 @@ export const viennaPlays: RepertoireTree = {
               m('d5', 'good', 'The principled reply — strike back in the centre.', [
                 m('fxe5', 'good', 'Take on e5, gaining space and kicking the f6-knight next.', [
                   m('Nxe4', 'good', 'Black centralises the knight.', [
-                    m('Nf3', 'good', 'Develop and guard e5; White has more space.', [], {
-                      goal: { kind: 'better-position', summary: 'Space advantage with the e5 pawn.' },
-                    }),
+                    m('Nf3', 'good', 'Develop and guard e5; White has more space.', [
+                      m('Nc5', 'neutral', 'The knight retreats, eyeing e6 and d3.', [
+                        m('d4', 'good', 'Kick the knight and build a big centre.', [], {
+                          goal: { kind: 'better-position', summary: 'Space advantage with the e5 pawn.' },
+                        }),
+                      ]),
+                    ]),
                   ]),
                 ], { annotation: { arrows: [{ from: 'e5', to: 'f6', color: 'green' }] } }),
               ]),

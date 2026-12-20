@@ -16,20 +16,24 @@ export const viennaFaces: RepertoireTree = {
             m('f4', 'good', 'The Vienna Gambit, attacking e5.', [
               m('d5', 'good', 'Strike back in the centre instead of passively defending.', [
                 m('fxe5', 'good', 'White takes on e5.', [
-                  m('Nxe4', 'good', 'The knight jumps into e4 with an active, comfortable game.', [], {
-                    goal: { kind: 'better-position', summary: 'Active knight on e4, easy development.' },
-                  }),
+                  m('Nxe4', 'good', 'The knight jumps into e4 with an active, comfortable game.', [
+                    m('Qe2', 'neutral', 'White attacks the e4-knight with the queen.', [
+                      m('Nc6', 'good', 'Develop and hit e5; the knight on e4 is safe for now.', [], {
+                        goal: { kind: 'better-position', summary: 'Active knight on e4, easy development.' },
+                      }),
+                    ]),
+                  ]),
                 ]),
-                m('exd5', 'mistake', 'Natural but wrong: it lets Black gain space with tempo.', [
-                  m('e4', 'punish', 'Push past! The pawn cramps White and blunts the Nc3.', [
-                    m('Qe2', 'neutral', 'White attacks the e4 pawn.', [
-                      m('Bb4', 'punish', 'Pin the knight — e4 is defended indirectly and Black develops fast.', [], {
-                        goal: { kind: 'better-position', summary: 'Space and a big lead in development.' },
-                        annotation: { arrows: [{ from: 'b4', to: 'c3', color: 'green' }] },
+                m('exd5', 'neutral', 'White takes on d5 instead.', [
+                  m('e4', 'good', 'Push past! The pawn cramps White and blunts the Nc3.', [
+                    m('Nxe4', 'mistake', 'Greedy: White grabs the e4 pawn, but the knight is loose.', [
+                      m('Nxe4', 'punish', 'Take the knight — White gets only two pawns for a piece.', [], {
+                        goal: { kind: 'win-material', summary: 'A piece for two pawns.' },
+                        annotation: { highlights: [{ square: 'e4', color: 'green' }] },
                       }),
                     ]),
                   ], { annotation: { highlights: [{ square: 'e4', color: 'green' }] } }),
-                ], { lineName: 'Punishing 4.exd5?' }),
+                ], { lineName: 'Punishing 5.Nxe4?' }),
               ], { annotation: { arrows: [{ from: 'd5', to: 'e4', color: 'green' }] } }),
             ]),
           ]),

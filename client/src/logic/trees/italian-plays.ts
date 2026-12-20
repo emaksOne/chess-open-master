@@ -17,10 +17,13 @@ export const italianPlays: RepertoireTree = {
               m('Bc5', 'good', 'Black mirrors with the bishop.', [
                 m('c3', 'good', 'Prepare d4 to build a big centre.', [
                   m('Nf6', 'good', 'Black attacks e4.', [
-                    m('d4', 'good', 'Strike in the centre with tempo on the c5-bishop.', [], {
-                      goal: { kind: 'better-position', summary: 'Strong pawn centre.' },
-                      annotation: { arrows: [{ from: 'd4', to: 'c5', color: 'green' }] },
-                    }),
+                    m('d4', 'good', 'Strike in the centre with tempo on the c5-bishop.', [
+                      m('Bb6', 'neutral', 'The bishop retreats, leaving e5 to fend for itself.', [
+                        m('Nxe5', 'good', 'Take the centre pawn.', [], {
+                          goal: { kind: 'better-position', summary: 'Strong pawn centre.' },
+                        }),
+                      ]),
+                    ], { annotation: { arrows: [{ from: 'd4', to: 'c5', color: 'green' }] } }),
                   ]),
                 ], { annotation: { arrows: [{ from: 'd2', to: 'd4', color: 'blue' }] } }),
               ]),

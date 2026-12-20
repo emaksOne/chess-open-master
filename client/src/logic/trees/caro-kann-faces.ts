@@ -17,9 +17,13 @@ export const caroKannFaces: RepertoireTree = {
               m('Bf5', 'good', 'Black develops the bishop first.', [
                 m('Nf3', 'good', 'Short system: simple development.', [
                   m('e6', 'good', 'Black completes the chain.', [
-                    m('Be2', 'good', 'Calm development; castle next and expand with c4 or c3.', [], {
-                      goal: { kind: 'better-position', summary: 'Space advantage, easy development.' },
-                    }),
+                    m('Be2', 'good', 'Calm development; castle next and expand with c4 or c3.', [
+                      m('b5', 'neutral', 'Black grabs queenside space.', [
+                        m('a4', 'good', 'Hit the b5 pawn at once and open the a-file.', [], {
+                          goal: { kind: 'better-position', summary: 'Space advantage, easy development.' },
+                        }),
+                      ]),
+                    ]),
                   ]),
                 ]),
               ]),

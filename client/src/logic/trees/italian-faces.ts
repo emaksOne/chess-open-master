@@ -18,9 +18,13 @@ export const italianFaces: RepertoireTree = {
                 m('c3', 'good', 'White prepares d4.', [
                   m('Nf6', 'good', 'Develop and attack e4.', [
                     m('d3', 'good', 'The slow Pianissimo.', [
-                      m('d6', 'good', 'Solid: support e5 and open the c8-bishop.', [], {
-                        goal: { kind: 'better-position', summary: 'Solid, equal position.' },
-                      }),
+                      m('d6', 'good', 'Solid: support e5 and open the c8-bishop.', [
+                        m('Bd5', 'neutral', 'White centralises the bishop.', [
+                          m('Nxd5', 'good', 'Trade it off and take the bishop pair.', [], {
+                            goal: { kind: 'better-position', summary: 'The bishop pair and a solid centre.' },
+                          }),
+                        ]),
+                      ]),
                     ]),
                   ]),
                 ]),

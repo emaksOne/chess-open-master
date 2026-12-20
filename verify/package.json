@@ -1,0 +1,21 @@
+{
+  "name": "verify",
+  "private": true,
+  "type": "module",
+  "description": "Content verification for repertoire trees (chess.js + Stockfish). Run via root `npm run verify`.",
+  "scripts": {
+    "verify": "tsx src/cli.ts",
+    "probe": "tsx src/probe.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "stockfish": "^19.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
+  }
+}

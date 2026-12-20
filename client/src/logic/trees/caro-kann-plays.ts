@@ -16,9 +16,13 @@ export const caroKannPlays: RepertoireTree = {
             m('e5', 'good', 'The Advance Variation: White gains space.', [
               m('Bf5', 'good', 'Develop the bishop outside the pawn chain before …e6.', [
                 m('Nf3', 'good', 'White develops calmly.', [
-                  m('e6', 'good', 'Solid: the chain is complete and the bishop is already out.', [], {
-                    goal: { kind: 'better-position', summary: 'Solid position with no bad bishop.' },
-                  }),
+                  m('e6', 'good', 'Solid: the chain is complete and the bishop is already out.', [
+                    m('Nh4', 'mistake', 'White chases the bishop, forgetting the h4-square is covered.', [
+                      m('Qxh4', 'punish', 'The queen simply takes the knight.', [], {
+                        goal: { kind: 'win-material', summary: 'A whole knight up.' },
+                      }),
+                    ]),
+                  ]),
                 ]),
               ], { annotation: { arrows: [{ from: 'c8', to: 'f5', color: 'green' }] } }),
             ]),
@@ -27,9 +31,13 @@ export const caroKannPlays: RepertoireTree = {
                 m('Nxe4', 'good', 'White recaptures.', [
                   m('Bf5', 'good', 'Develop with tempo on the e4-knight.', [
                     m('Ng3', 'good', 'The knight retreats, hitting the bishop.', [
-                      m('Bg6', 'good', 'Keep the bishop on the long diagonal.', [], {
-                        goal: { kind: 'better-position', summary: 'Harmonious, solid development.' },
-                      }),
+                      m('Bg6', 'good', 'Keep the bishop on the long diagonal.', [
+                        m('d5', 'neutral', 'White pushes in the centre too early.', [
+                          m('Qxd5', 'good', 'Take the pawn — the queens come off on Black’s terms.', [], {
+                            goal: { kind: 'better-position', summary: 'An extra pawn and harmonious development.' },
+                          }),
+                        ]),
+                      ]),
                     ]),
                   ], { annotation: { arrows: [{ from: 'f5', to: 'e4', color: 'green' }] } }),
                 ]),
