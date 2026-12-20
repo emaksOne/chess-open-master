@@ -3,7 +3,7 @@ id: 001
 type: spec
 title: Chess Opening Trainer — v1
 labels: [ready-for-agent]
-status: open
+status: done
 created: 2026-12-20
 ---
 
