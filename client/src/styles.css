@@ -134,6 +134,15 @@ body { margin: 0; }
 .label-punish { color: #b7791f; }
 .label-neutral { color: #3e4c59; }
 
+.move-legend {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none;
+  font-size: 12px; font-weight: 600;
+}
+.move-legend li { display: flex; align-items: center; gap: 4px; }
+.move-legend-swatch { width: 10px; height: 10px; border-radius: 2px; background: currentColor; }
+.move-legend-shared { color: #3e4c59; font-weight: 400; }
+.move-legend-shared .move-legend-swatch { opacity: 0.45; }
+
 /* Training tab */
 .training-side { display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 120px); }
 .drill-line { margin: 0; font-size: 14px; }

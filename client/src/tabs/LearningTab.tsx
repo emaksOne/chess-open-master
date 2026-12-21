@@ -6,6 +6,7 @@ import { getTree } from '../logic/trees';
 import { GOAL_TEXT, LABEL_TEXT } from './labels';
 import { PlyMove, RichText } from '../notation/Notation';
 import { LineList } from './LineList';
+import { MoveLegend } from './MoveLegend';
 import type { TabProps } from './types';
 
 function isTyping(target: EventTarget | null): boolean {
@@ -124,6 +125,7 @@ export function LearningTab({ opening, role, colour, lineId }: TabProps) {
       </div>
 
       <aside className="tab-side learning-side">
+        <MoveLegend />
         <LineList
           tree={tree}
           lineId={nav.lineId}
