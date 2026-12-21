@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeMove, tokenizeText } from './notation';
+import { describeMove, moveNumber, movePrefix, sideOf, tokenizeText } from './notation';
 
 describe('describeMove', () => {
   it('numbers a white piece move and takes the piece from the SAN letter', () => {
@@ -100,5 +100,22 @@ describe('tokenizeText', () => {
     expect(moves('Trap: 5…Ngf6?? Nd6#')).toEqual(['5…Ngf6??']);
     expect(moves('Big lead and a weak d4-pawn after 6.Nxe4')).toEqual(['6.Nxe4']);
     expect(moves('1.e4 e5 Nf3')).toEqual(['1.e4', 'e5']);
+  });
+});
+
+describe('move numbering', () => {
+  it('gives the move number and side of a 0-based ply', () => {
+    expect([0, 1, 2, 7].map((ply) => [moveNumber(ply), sideOf(ply)])).toEqual([
+      [1, 'white'],
+      [1, 'black'],
+      [2, 'white'],
+      [4, 'black'],
+    ]);
+  });
+
+  it('writes the prefix with a dot for White and an ellipsis for Black', () => {
+    expect(movePrefix(2, 'white')).toBe('2.');
+    expect(movePrefix(4, 'black')).toBe('4…');
+    expect(movePrefix('', 'black')).toBe('…');
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FIXTURE, NESTED } from './fixtures';
-import { formatMove, lineView, listLines, resolvePath } from './tree';
+import { findLine, formatMove, lineHasTrap, lineView, listLines, resolvePath, samePath } from './tree';
 
 describe('listLines', () => {
   it('lists every root-to-leaf line, main line first, named after its branch', () => {
@@ -146,5 +146,22 @@ describe('lineView', () => {
     expect(lineView(FIXTURE, 'damiano', []).hasTrap).toBe(true);
     expect(lineView(FIXTURE, 'philidor', []).hasTrap).toBe(false);
     expect(lineView(FIXTURE, 'main-line', []).hasTrap).toBe(false);
+  });
+});
+
+describe('lineHasTrap', () => {
+  it('flags a line with a mistake or punishing move, without building its table', () => {
+    expect(lineHasTrap(FIXTURE, findLine(FIXTURE, 'damiano').path)).toBe(true);
+    expect(lineHasTrap(FIXTURE, findLine(FIXTURE, 'philidor').path)).toBe(false);
+    expect(lineHasTrap(FIXTURE, findLine(FIXTURE, 'main-line').path)).toBe(false);
+  });
+});
+
+describe('samePath', () => {
+  it('is true only for paths with the same indices', () => {
+    expect(samePath([0, 2], [0, 2])).toBe(true);
+    expect(samePath([], [])).toBe(true);
+    expect(samePath([0, 2], [0, 2, 0])).toBe(false);
+    expect(samePath([0, 2], [0, 1])).toBe(false);
   });
 });

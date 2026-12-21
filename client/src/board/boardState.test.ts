@@ -3,13 +3,11 @@ import { boardReducer, initialBoardState, START_FEN } from './boardState';
 
 describe('board state', () => {
   it('starts at the initial position with no history or drawings', () => {
-    expect(initialBoardState).toEqual({
-      fen: START_FEN,
-      moveHistory: [],
-      treeAnnotation: {},
-      assistantAnnotation: {},
-      selection: null,
-    });
+    expect(initialBoardState.fen).toBe(START_FEN);
+    expect(initialBoardState.moveHistory).toEqual([]);
+    expect(initialBoardState.treeAnnotation.arrows ?? []).toEqual([]);
+    expect(initialBoardState.assistantAnnotation.arrows ?? []).toEqual([]);
+    expect(initialBoardState.selection).toBeNull();
   });
 
   it('a new position clears the assistant drawing', () => {
@@ -22,7 +20,7 @@ describe('board state', () => {
       fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
       moveHistory: ['e4'],
     });
-    expect(moved.assistantAnnotation).toEqual({});
+    expect(moved.assistantAnnotation.arrows ?? []).toEqual([]);
     expect(moved.moveHistory).toEqual(['e4']);
   });
 

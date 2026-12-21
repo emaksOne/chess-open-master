@@ -11,6 +11,7 @@ import {
   findLine,
   listLines,
   resolvePath,
+  samePath,
   type Label,
   type NodePath,
   type RepertoireTree,
@@ -76,7 +77,7 @@ function build(tree: RepertoireTree, path: number[], trail: number[]): LearningN
     branches.length === 0 ? null : isPrefix(path, trail) && trail.length > path.length ? trail[path.length] : 0;
 
   const leaf = leafOf(tree, isPrefix(path, trail) ? trail : path);
-  const lineId = listLines(tree).find((l) => isPrefix(l.path, leaf) && isPrefix(leaf, l.path))?.id ?? '';
+  const lineId = listLines(tree).find((l) => samePath(l.path, leaf))?.id ?? '';
 
   const nav: LearningNavigator = {
     tree,

@@ -1,8 +1,17 @@
-import { Chess } from 'chess.js';
 import { useRef } from 'react';
 import { Chessboard } from 'react-chessboard';
 import type { Square } from '../logic/annotations';
-import { canMove, clickSquare, targetsFrom, type Selection } from '../logic/moveSelection';
+import {
+  clickSquare,
+  endDrag,
+  isOwnPiece,
+  pieceTypeAt,
+  startDrag,
+  type Press,
+  type Selection,
+  type SettledPress,
+  type Turn,
+} from '../logic/moveSelection';
 import type { Colour } from '../logic/openings';
 import { useBoard } from './BoardProvider';
 import { toBoardDecorations } from './decorations';
@@ -12,16 +21,20 @@ const DARK = { backgroundColor: '#769656' };
 
 /**
  * The chessboard, oriented with the user's colour at the bottom. Reads the shared board store.
- * When a tab registers a drop handler, the user can drag or click-to-move their pieces on
- * their turn; both submit through that handler.
+ * While a tab registers a drop handler, the user can drag or click-to-move their pieces on
+ * their turn; both submit through that handler. The rules live in `moveSelection`.
  */
 export function Board({ orientation }: { orientation: Colour }) {
   const { state, dropHandlerRef, setSelection } = useBoard();
   const { arrows, squareStyles } = toBoardDecorations(state.treeAnnotation, state.assistantAnnotation, state.selection);
-  const turn = { fen: state.fen, userColour: orientation };
-  // A click can follow a drag's drop before React re-renders, so read the selection from a ref.
+  // Read at event time: the tab may register or drop its handler without re-rendering the board.
+  const turn = (): Turn => ({ fen: state.fen, userColour: orientation, inputAllowed: dropHandlerRef.current !== null });
+
+  // Drag start, drop and click arrive before React re-renders, so keep the pointer state in refs.
   const selectionRef = useRef(state.selection);
   selectionRef.current = state.selection;
+  const pressRef = useRef<Press | null>(null);
+  const settledRef = useRef<SettledPress | null>(null);
   const select = (selection: Selection | null) => {
     selectionRef.current = selection;
     setSelection(selection);
@@ -30,8 +43,7 @@ export function Board({ orientation }: { orientation: Colour }) {
   const submit = (from: Square, to: Square, piece: string): boolean => {
     select(null);
     const handler = dropHandlerRef.current;
-    if (!handler) return false;
-    return handler({ from, to, piece });
+    return handler ? handler({ from, to, piece }) : false;
   };
 
   return (
@@ -45,44 +57,50 @@ export function Board({ orientation }: { orientation: Colour }) {
           arrows,
           squareStyles,
           allowDrawingArrows: false,
-          canDragPiece: () => dropHandlerRef.current !== null,
+          // Only the user's pieces drag, so a press on any other square is a plain click.
+          canDragPiece: ({ square }) => {
+            const t = turn();
+            return square !== null && t.inputAllowed && isOwnPiece(t.fen, t.userColour, square as Square);
+          },
           onSquareClick: ({ square }) => {
             const result = clickSquare({
-              ...turn,
+              ...turn(),
               selection: selectionRef.current,
-              inputAllowed: dropHandlerRef.current !== null,
               clicked: square as Square,
+              settled: settledRef.current,
+              now: performance.now(),
             });
-            if (result.move) {
-              submit(result.move.from, result.move.to, pieceTypeAt(state.fen, result.move.from));
-            } else {
-              select(result.selection);
-            }
+            settledRef.current = null;
+            if (result.move) submit(result.move.from, result.move.to, pieceTypeAt(state.fen, result.move.from));
+            else select(result.selection);
           },
-          onPieceDrag: ({ piece, square }) => {
-            if (!square || !canMove({ ...turn, inputAllowed: dropHandlerRef.current !== null })) return;
-            if (piece.pieceType[0] !== orientation[0]) return;
-            const from = square as Square;
-            select({ square: from, targets: targetsFrom(state.fen, from) });
+          onPieceDrag: ({ square }) => {
+            if (!square) return;
+            const result = startDrag({ ...turn(), selection: selectionRef.current, square: square as Square });
+            pressRef.current = result.press;
+            settledRef.current = null;
+            select(result.selection);
           },
-          onPieceDragCancel: () => select(null),
-          onPieceDrop: ({ piece, sourceSquare, targetSquare }) => {
-            // Dropped off the board or back on its square (a jittery click): no move;
-            // the click that follows decides the selection.
-            if (!targetSquare || targetSquare === sourceSquare) {
-              select(null);
-              return false;
-            }
-            return submit(sourceSquare as Square, targetSquare as Square, piece.pieceType);
+          onPieceDragCancel: () => {
+            pressRef.current = null;
+            select(null);
+          },
+          onPieceDrop: ({ piece, targetSquare }) => {
+            const result = endDrag({
+              ...turn(),
+              press: pressRef.current,
+              selection: selectionRef.current,
+              target: targetSquare as Square | null,
+              now: performance.now(),
+            });
+            pressRef.current = null;
+            settledRef.current = result.settled ?? null;
+            if (result.move) return submit(result.move.from, result.move.to, piece.pieceType);
+            select(result.selection);
+            return false;
           },
         }}
       />
     </div>
   );
-}
-
-/** react-chessboard's piece code (e.g. `wN`) for the piece on `square`. */
-function pieceTypeAt(fen: string, square: Square): string {
-  const p = new Chess(fen).get(square);
-  return p ? `${p.color}${p.type.toUpperCase()}` : '';
 }
