@@ -3,7 +3,7 @@ id: 012
 type: ticket
 title: Click-to-move in Training (move selection module + board wiring)
 labels: [ready-for-agent]
-status: open
+status: done
 parent: 010
 blocked_by: []
 ---

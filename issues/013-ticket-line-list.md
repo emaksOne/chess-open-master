@@ -3,7 +3,7 @@ id: 013
 type: ticket
 title: Line list cards replace the move tree and Line dropdown
 labels: [ready-for-agent]
-status: open
+status: done
 parent: 010
 blocked_by: [011]
 ---

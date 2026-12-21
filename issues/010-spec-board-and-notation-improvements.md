@@ -3,7 +3,7 @@ id: 010
 type: spec
 title: Click-to-move, piece icons in notation, and a readable line list
 labels: [ready-for-agent]
-status: open
+status: done
 created: 2026-12-21
 ---
 

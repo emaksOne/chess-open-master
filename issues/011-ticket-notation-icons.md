@@ -3,7 +3,7 @@ id: 011
 type: ticket
 title: Piece icons in notation (notation module + rendering layer)
 labels: [ready-for-agent]
-status: open
+status: done
 parent: 010
 blocked_by: []
 ---
