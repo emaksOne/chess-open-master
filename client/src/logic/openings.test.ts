@@ -9,6 +9,8 @@ describe('colourFor', () => {
     ['caro-kann', 'faces', 'white'],
     ['italian', 'plays', 'white'],
     ['italian', 'faces', 'black'],
+    ['queens-gambit', 'plays', 'white'],
+    ['queens-gambit', 'faces', 'black'],
   ] as const)('%s + %s → user is %s', (opening, role, expected) => {
     expect(colourFor(opening, role)).toBe(expected);
   });
