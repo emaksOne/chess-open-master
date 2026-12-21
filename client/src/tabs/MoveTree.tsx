@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { formatMove, type RepertoireTree, type TreeNode } from '../logic/tree';
+import type { RepertoireTree, TreeNode } from '../logic/tree';
+import { PlyMove, RichText } from '../notation/Notation';
 
 type Props = {
   tree: RepertoireTree;
@@ -19,7 +20,6 @@ const same = (a: readonly number[], b: readonly number[]) => a.length === b.leng
 export function MoveTree({ tree, current, trail, onSelect }: Props) {
   const moveButton = (node: TreeNode, path: number[], forceNumber: boolean) => {
     const ply = path.length - 1;
-    const text = ply % 2 === 0 || forceNumber ? formatMove(ply, node.san) : node.san;
     const classes = ['move', `label-${node.label}`];
     if (same(path, current)) classes.push('current');
     else if (startsWith(trail, path)) classes.push('on-trail');
@@ -32,7 +32,7 @@ export function MoveTree({ tree, current, trail, onSelect }: Props) {
         onClick={() => onSelect(path)}
         ref={same(path, current) ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
       >
-        {text}
+        <PlyMove ply={ply} san={node.san} label={node.label} numbered={ply % 2 === 0 || forceNumber} />
       </button>
     );
   };
@@ -55,7 +55,9 @@ export function MoveTree({ tree, current, trail, onSelect }: Props) {
           const alt = siblings[i];
           out.push(
             <div key={`v${[...at, i].join('.')}`} className="variation">
-              {alt.lineName && <span className="line-name">{alt.lineName}</span>}
+              {alt.lineName && <span className="line-name">
+                  <RichText text={alt.lineName} />
+                </span>}
               {renderLine(siblings, at, i, true)}
             </div>,
           );

@@ -140,3 +140,11 @@ body { margin: 0; }
 .result-mistakes { color: #c81e1e; }
 .result-actions { display: flex; gap: 8px; margin-top: 8px; }
 .result-actions button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Notation: [number][piece icon][SAN] */
+.notation-move { white-space: nowrap; }
+.piece-icon {
+  display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 1px;
+}
+.piece-icon svg { display: block; }
+.move-tree .move.current .san { color: inherit; }
