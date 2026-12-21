@@ -164,7 +164,7 @@ body { margin: 0; }
 .result-actions button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 
 /* Notation: [number][piece icon][SAN] */
-.notation-move { white-space: nowrap; }
+.notation-move, .notation-piece { white-space: nowrap; }
 .piece-icon {
   display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 1px;
 }

@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Board } from '../board/Board';
 import { useBoard } from '../board/BoardProvider';
 import { createNavigator, type LearningNavigator } from '../logic/navigator';
+import type { MentionContext } from '../logic/notation';
+import { findLine, resolvePath } from '../logic/tree';
 import { getTree } from '../logic/trees';
 import { GOAL_TEXT, LABEL_TEXT } from './labels';
 import { PlyMove, RichText } from '../notation/Notation';
@@ -62,6 +64,9 @@ export function LearningTab({ opening, role, colour, lineId }: TabProps) {
   const { position, branches } = nav;
   const ply = nav.path.length - 1;
   const atLeaf = !nav.canNext;
+  // Piece mentions take their colour from this position, then from the line's end.
+  const finalFen = useMemo(() => resolvePath(tree, findLine(tree, nav.lineId).path).fen, [tree, nav.lineId]);
+  const context: MentionContext = { fen: position.fen, finalFen, student: colour };
 
   return (
     <div className="tab-layout">
@@ -96,7 +101,7 @@ export function LearningTab({ opening, role, colour, lineId }: TabProps) {
                 {b.lineName && (
                   <span className="branch-name">
                     {' — '}
-                    <RichText text={b.lineName} />
+                    <RichText text={b.lineName} context={context} />
                   </span>
                 )}
               </button>
@@ -114,11 +119,11 @@ export function LearningTab({ opening, role, colour, lineId }: TabProps) {
             </h3>
           )}
           <p>
-            <RichText text={position.explanation} />
+            <RichText text={position.explanation} context={context} />
           </p>
           {atLeaf && position.goal && (
             <div className="goal">
-              <strong>Goal reached: {GOAL_TEXT[position.goal.kind]}.</strong> <RichText text={position.goal.summary} />
+              <strong>Goal reached: {GOAL_TEXT[position.goal.kind]}.</strong> <RichText text={position.goal.summary} context={context} />
             </div>
           )}
         </section>
@@ -128,6 +133,7 @@ export function LearningTab({ opening, role, colour, lineId }: TabProps) {
         <MoveLegend />
         <LineList
           tree={tree}
+          student={colour}
           lineId={nav.lineId}
           current={nav.path}
           onSelectLine={(id) => go((n) => n.jumpToLine(id))}

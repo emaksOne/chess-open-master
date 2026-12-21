@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { describeMove, moveNumber, movePrefix, sideOf, tokenizeText } from './notation';
+import {
+  describeMove,
+  mentionColour,
+  moveNumber,
+  movePrefix,
+  sideOf,
+  tokenizeText,
+  type PieceMention,
+} from './notation';
 
 describe('describeMove', () => {
   it('numbers a white piece move and takes the piece from the SAN letter', () => {
@@ -86,7 +94,7 @@ describe('tokenizeText', () => {
 
   it.each([
     'Develop with Be7 and castle.',
-    'Pressure on the f6-knight.',
+    'Control the d6-square.',
     'Strike at d4/e5 first.',
     'A plain sentence with no moves.',
   ])('leaves text without numbered moves as plain text: %s', (text) => {
@@ -99,7 +107,89 @@ describe('tokenizeText', () => {
     expect(moves('After 4.h3 Black retreats')).toEqual(['4.h3']);
     expect(moves('Trap: 5…Ngf6?? Nd6#')).toEqual(['5…Ngf6??']);
     expect(moves('Big lead and a weak d4-pawn after 6.Nxe4')).toEqual(['6.Nxe4']);
+    expect(tokenizeText('Big lead and a weak d4-pawn after 6.Nxe4')).toContainEqual(
+      expect.objectContaining({ kind: 'piece', piece: 'P', square: 'd4' }),
+    );
     expect(moves('1.e4 e5 Nf3')).toEqual(['1.e4', 'e5']);
+  });
+});
+
+describe('tokenizeText: piece-on-square mentions', () => {
+  it('reads "<square>-<piece>" as a piece on that square, keeping the wording', () => {
+    expect(tokenizeText('Black hits the e4-pawn.')).toEqual([
+      { kind: 'text', text: 'Black hits the ' },
+      { kind: 'piece', piece: 'P', square: 'e4', text: 'e4-pawn', owner: null },
+      { kind: 'text', text: '.' },
+    ]);
+  });
+
+  it('reads "<piece> on <square>", any case and plural, as a piece on that square', () => {
+    const mentions = (text: string) =>
+      tokenizeText(text).flatMap((s) => (s.kind === 'piece' ? [[s.text, s.piece, s.square]] : []));
+    expect(mentions('The Knight on e4 is strong; Bishops on c4.')).toEqual([
+      ['Knight on e4', 'N', 'e4'],
+      ['Bishops on c4', 'B', 'c4'],
+    ]);
+    expect(mentions('Pressure on the F6-Knight and the h8-rooks')).toEqual([['h8-rooks', 'R', 'h8']]);
+    expect(mentions('A Knight on E4')).toEqual([]);
+  });
+
+  it.each([
+    'Control the d6-square.',
+    'Strike at d4/e5 first.',
+    'The pawn sits on E4 now.',
+    'A queen on the b-file and a rook on b9.',
+    'Pawnstorm on g4, kingside knightmare-e4.',
+  ])('finds no piece mention in: %s', (text) => {
+    expect(tokenizeText(text).some((s) => s.kind === 'piece')).toBe(false);
+  });
+
+  it('marks a mention after "your" (an adjective may sit between) as the student\'s piece', () => {
+    const owners = (text: string) => tokenizeText(text).flatMap((s) => (s.kind === 'piece' ? [s.owner] : []));
+    expect(owners('Black hits your e4-pawn')).toEqual(['student']);
+    expect(owners('Your weak knight on c3 and the d5-pawn')).toEqual(['student', null]);
+    expect(owners('yours, not their f3-knight')).toEqual([null]);
+  });
+
+  it('keeps moves and mentions apart in one sentence', () => {
+    expect(tokenizeText('After 3.f4 the knight on f6 eyes your e4-pawn')).toEqual([
+      { kind: 'text', text: 'After ' },
+      { kind: 'move', move: { prefix: '3.', side: 'white', piece: 'P', san: 'f4' } },
+      { kind: 'text', text: ' the ' },
+      { kind: 'piece', piece: 'N', square: 'f6', text: 'knight on f6', owner: null },
+      { kind: 'text', text: ' eyes your ' },
+      { kind: 'piece', piece: 'P', square: 'e4', text: 'e4-pawn', owner: 'student' },
+    ]);
+  });
+});
+
+describe('mentionColour', () => {
+  // Vienna after 1.e4 e5 2.Nc3 Nf6.
+  const VIENNA_2_NF6 = 'rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3';
+  // Vienna Gambit after 1.e4 e5 2.Nc3 Nf6 3.f4 exf4: Black's pawn on f4.
+  const GAMBIT_EXF4 = 'rnbqkb1r/pppp1ppp/5n2/8/4Pp2/2N5/PPPP2PP/R1BQKBNR w KQkq - 0 4';
+  const mention = (text: string) => tokenizeText(text).find((s): s is PieceMention => s.kind === 'piece')!;
+
+  it('takes the colour of the piece standing on the square in the position', () => {
+    expect(mentionColour(mention('hits your e4-pawn'), { fen: VIENNA_2_NF6, student: 'black' })).toBe('white');
+    expect(mentionColour(mention('the knight on f6'), { fen: VIENNA_2_NF6 })).toBe('black');
+  });
+
+  it('falls back to the student\'s colour for "your" when the square holds no such piece', () => {
+    expect(mentionColour(mention('your f4-pawn'), { fen: VIENNA_2_NF6, student: 'white', finalFen: GAMBIT_EXF4 })).toBe(
+      'white',
+    );
+  });
+
+  it('otherwise falls back to the piece on that square in the line\'s final position', () => {
+    expect(mentionColour(mention('the f4-pawn will fall'), { fen: VIENNA_2_NF6, finalFen: GAMBIT_EXF4 })).toBe('black');
+  });
+
+  it('gives no colour when nothing says whose piece it is', () => {
+    expect(mentionColour(mention('the f4-pawn will fall'), { fen: VIENNA_2_NF6 })).toBeNull();
+    expect(mentionColour(mention('the f4-pawn will fall'), {})).toBeNull();
+    // A knight on f6 is not a pawn on f6.
+    expect(mentionColour(mention('the f6-pawn'), { fen: VIENNA_2_NF6, finalFen: VIENNA_2_NF6 })).toBeNull();
   });
 });
 

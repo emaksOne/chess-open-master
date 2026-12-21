@@ -11,7 +11,8 @@ import {
   type PlayedMove,
 } from '../logic/drill';
 import { createStatsStore, type StatsStore } from '../logic/statsStore';
-import type { Goal } from '../logic/tree';
+import type { MentionContext } from '../logic/notation';
+import { resolvePath, type Goal } from '../logic/tree';
 import { getTree } from '../logic/trees';
 import { PlyMove, RichText } from '../notation/Notation';
 import { GOAL_TEXT, LABEL_TEXT } from './labels';
@@ -25,7 +26,7 @@ function getStatsStore(): StatsStore {
   return statsStore;
 }
 
-type Result = { lineId: string; lineName: string; goal?: Goal; summary: string; mistakes: number };
+type Result = { lineId: string; lineName: string; goal?: Goal; summary: string; mistakes: number; fen: string };
 type Feedback = { kind: 'error' | 'info'; text: string } | null;
 
 /** Training (Gym) tab: drill one Line at a time against the computer. */
@@ -137,6 +138,7 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
         goal: outcome.goal,
         summary: outcome.summary,
         mistakes: outcome.mistakes,
+        fen: outcome.session.fen,
       };
       animate(replies, () => setResult(finish));
     } else {
@@ -167,6 +169,13 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
   };
 
   const latest = played[played.length - 1];
+  // Piece mentions take their colour from the position the text belongs to, then from the line's end.
+  const lineFinalFen = useMemo(
+    () => (session ? resolvePath(tree, session.line.path).fen : undefined),
+    [tree, session?.line],
+  );
+  const contextAt = (fen: string | undefined): MentionContext => ({ fen, finalFen: lineFinalFen, student: colour });
+  const resultContext: MentionContext | undefined = result ? { fen: result.fen, finalFen: result.fen, student: colour } : undefined;
 
   return (
     <div className="tab-layout">
@@ -179,11 +188,11 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
               {result.goal ? GOAL_TEXT[result.goal.kind] : 'Line complete'}
               <span className="result-line">
                 {' · '}
-                <RichText text={result.lineName} />
+                <RichText text={result.lineName} context={resultContext} />
               </span>
             </h3>
             <p>
-              <RichText text={result.summary} />
+              <RichText text={result.summary} context={resultContext} />
             </p>
             <p className={result.mistakes === 0 ? 'result-clean' : 'result-mistakes'}>
               {result.mistakes === 0
@@ -226,7 +235,7 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
 
         {feedback && (
           <div className={`drill-feedback ${feedback.kind}`}>
-            ✗ <RichText text={feedback.text} />
+            ✗ <RichText text={feedback.text} context={contextAt(session?.fen)} />
           </div>
         )}
 
@@ -237,7 +246,7 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
               {LABEL_TEXT[latest.label] && <span className="label-text"> · {LABEL_TEXT[latest.label]}</span>}
             </h3>
             <p>
-              <RichText text={latest.explanation} />
+              <RichText text={latest.explanation} context={contextAt(latest.fen)} />
             </p>
           </section>
         )}
@@ -265,7 +274,7 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
           <p className="drill-line">
             Drilling:{' '}
             <strong>
-              <RichText text={session.line.name} />
+              <RichText text={session.line.name} context={contextAt(lineFinalFen)} />
             </strong>
             {session.mistakes > 0 && <span className="result-mistakes"> · mistakes: {session.mistakes}</span>}
           </p>
@@ -276,7 +285,7 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
               <strong>
                 <PlyMove ply={i} san={m.san} label={m.label} />
               </strong>{' '}
-              <RichText text={m.explanation} />
+              <RichText text={m.explanation} context={contextAt(m.fen)} />
             </li>
           ))}
         </ol>

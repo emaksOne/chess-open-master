@@ -1,7 +1,18 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import Markdown from 'react-markdown';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ElementType,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
+import Markdown, { type Components } from 'react-markdown';
 import { useBoard } from '../board/BoardProvider';
-import { selectionKey, type OpeningId, type Role } from '../logic/openings';
+import type { MentionContext } from '../logic/notation';
+import { colourFor, selectionKey, type Colour, type OpeningId, type Role } from '../logic/openings';
+import { RichChildren } from '../notation/Notation';
 import type { TabId } from '../tabs/types';
 import { shouldDrawAnnotation } from './annotateGuard';
 import { clearChat, streamChat } from './chatApi';
@@ -13,7 +24,29 @@ export type ChatPanelProps = {
   tab: TabId;
 };
 
-type Message = { role: 'user' | 'assistant'; text: string; error?: string };
+/** `fen` (assistant messages): the board position the question was asked from, as sent in its `<context>` block. */
+type Message = { role: 'user' | 'assistant'; text: string; error?: string; fen?: string };
+
+/** Elements whose text runs get move and piece icons; `code`/`pre` are not among them, so code stays as written. */
+const RICH_ELEMENTS = ['p', 'li', 'strong', 'em', 'del', 'td', 'th', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
+
+/** react-markdown components that draw moves and piece mentions in text with icons. */
+function richComponents(context: MentionContext): Components {
+  const rich =
+    (Tag: ElementType) =>
+    ({ node: _node, children, ...props }: { node?: unknown; children?: ReactNode; [prop: string]: unknown }) => (
+      <Tag {...props}>
+        <RichChildren context={context}>{children}</RichChildren>
+      </Tag>
+    );
+  return Object.fromEntries(RICH_ELEMENTS.map((tag) => [tag, rich(tag)])) as Components;
+}
+
+/** An assistant answer as markdown, with icons for moves and pieces on squares. */
+function AssistantMarkdown({ text, fen, student }: { text: string; fen?: string; student: Colour }) {
+  const components = useMemo(() => richComponents({ fen, student }), [fen, student]);
+  return <Markdown components={components}>{text}</Markdown>;
+}
 
 /**
  * AI coach chat. One conversation per (Opening, Role) — the server keeps the
@@ -61,7 +94,7 @@ export function ChatPanel({ opening, role, tab }: ChatPanelProps) {
     setPending((p) => ({ ...p, [key]: true }));
     setLogs((all) => ({
       ...all,
-      [key]: [...(all[key] ?? []), { role: 'user', text }, { role: 'assistant', text: '' }],
+      [key]: [...(all[key] ?? []), { role: 'user', text }, { role: 'assistant', text: '', fen }],
     }));
 
     try {
@@ -157,7 +190,7 @@ export function ChatPanel({ opening, role, tab }: ChatPanelProps) {
           <div key={i} className={`chat-message ${m.role}`}>
             {m.role === 'assistant' ? (
               m.text ? (
-                <Markdown>{m.text}</Markdown>
+                <AssistantMarkdown text={m.text} fen={m.fen} student={colourFor(opening, role)} />
               ) : (
                 !m.error && <span className="chat-thinking">Thinking…</span>
               )

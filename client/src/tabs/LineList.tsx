@@ -1,11 +1,14 @@
 import { Fragment, useMemo } from 'react';
-import { movePrefix } from '../logic/notation';
-import { lineHasTrap, lineView, listLines, type LineCell, type RepertoireTree } from '../logic/tree';
+import { movePrefix, type MentionContext } from '../logic/notation';
+import type { Colour } from '../logic/openings';
+import { lineHasTrap, lineView, listLines, resolvePath, type LineCell, type RepertoireTree } from '../logic/tree';
 import { PlyMove, RichText } from '../notation/Notation';
 import { GOAL_TEXT } from './labels';
 
 type Props = {
   tree: RepertoireTree;
+  /** The student's colour (owner of "your" pieces in names and goals). */
+  student: Colour;
   /** The navigator's current line: its card is the open one. */
   lineId: string;
   current: readonly number[];
@@ -14,10 +17,21 @@ type Props = {
 };
 
 /** One card per Line in tree order; the current line's card is open with its move table. */
-export function LineList({ tree, lineId, current, onSelectLine, onSelectMove }: Props) {
+export function LineList({ tree, student, lineId, current, onSelectLine, onSelectMove }: Props) {
   const lines = useMemo(() => listLines(tree), [tree]);
   // Closed cards only need the trap badge; only the open card builds its move table.
   const traps = useMemo(() => new Map(lines.map((l) => [l.id, lineHasTrap(tree, l.path)])), [tree, lines]);
+  // A card's name and goal speak of the line's final position.
+  const contexts = useMemo(
+    () =>
+      new Map<string, MentionContext>(
+        lines.map((l) => {
+          const fen = resolvePath(tree, l.path).fen;
+          return [l.id, { fen, finalFen: fen, student }];
+        }),
+      ),
+    [tree, lines, student],
+  );
   const openView = useMemo(
     () => (lines.some((l) => l.id === lineId) ? lineView(tree, lineId, current) : null),
     [tree, lines, lineId, current],
@@ -46,6 +60,7 @@ export function LineList({ tree, lineId, current, onSelectLine, onSelectMove }: 
     <div className="line-list">
       {lines.map((line) => {
         const open = line.id === lineId;
+        const context = contexts.get(line.id);
         return (
           <section key={line.id} className={`line-card${open ? ' open' : ''}`}>
             <button
@@ -56,12 +71,12 @@ export function LineList({ tree, lineId, current, onSelectLine, onSelectMove }: 
               onClick={open ? undefined : () => onSelectLine(line.id)}
             >
               <span className="line-card-name">
-                <RichText text={line.name} />
+                <RichText text={line.name} context={context} />
               </span>
               {traps.get(line.id) && <span className="trap-badge">trap</span>}
               {line.goal && (
                 <span className="line-card-goal">
-                  <strong>{GOAL_TEXT[line.goal.kind]}</strong> · <RichText text={line.goal.summary} />
+                  <strong>{GOAL_TEXT[line.goal.kind]}</strong> · <RichText text={line.goal.summary} context={context} />
                 </span>
               )}
             </button>
@@ -72,7 +87,7 @@ export function LineList({ tree, lineId, current, onSelectLine, onSelectMove }: 
                     <Fragment key={i}>
                       {i === openView.splitRow && openView.parent && (
                         <tr className="line-split">
-                          <td colSpan={3}>↳ branches from <RichText text={openView.parent.name} /></td>
+                          <td colSpan={3}>↳ branches from <RichText text={openView.parent.name} context={contexts.get(openView.parent.id)} /></td>
                         </tr>
                       )}
                       <tr>

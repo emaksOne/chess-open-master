@@ -49,7 +49,42 @@ function pieceOf(san: string): Piece {
   return /^[KQRBN]/.test(san) ? (san[0] as Piece) : 'P';
 }
 
-export type TextSegment = { kind: 'text'; text: string } | { kind: 'move'; move: MoveParts };
+/**
+ * A piece named on a board square in free text ("the e4-pawn"). `text` is the
+ * wording as written; `owner` is set when the text says whose piece it is.
+ */
+export type PieceMention = {
+  kind: 'piece';
+  piece: Piece;
+  square: string;
+  text: string;
+  owner: 'student' | null;
+};
+
+export type TextSegment = { kind: 'text'; text: string } | { kind: 'move'; move: MoveParts } | PieceMention;
+
+const PIECE_WORDS: Record<string, Piece> = {
+  king: 'K',
+  queen: 'Q',
+  rook: 'R',
+  bishop: 'B',
+  knight: 'N',
+  pawn: 'P',
+};
+/** A piece word in any case ("Knight", "PAWNS"); squares stay lower case. */
+const PIECE_WORD = `(${Object.keys(PIECE_WORDS)
+  .map((word) => [...word].map((c) => `[${c}${c.toUpperCase()}]`).join(''))
+  .join('|')})[sS]?`;
+/**
+ * `e4-pawn(s)` (groups: square, piece word) or `knight(s) on e4` (groups: piece
+ * word, square).
+ */
+const MENTION = new RegExp(
+  String.raw`(?<![\w\-/])([a-h][1-8])-${PIECE_WORD}(?![\w\-])|(?<![\w\-])${PIECE_WORD}\s+on\s+([a-h][1-8])(?![\w\-/])`,
+  'g',
+);
+/** "your" right before a mention, with at most one word between ("your weak e4-pawn"). */
+const YOUR = /\byour\s+(?:[\w-]+\s+)?$/i;
 
 const SAN = String.raw`(?:O-O(?:-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](?:x[a-h])?[1-8](?:=[QRBN])?)[+#]?(?:!!|\?\?|!\?|\?!|!|\?)?`;
 /**
@@ -86,11 +121,72 @@ export function tokenizeText(text: string): TextSegment[] {
       move = moveParts(null, 'black', san);
     }
     if (!move) continue;
-    if (m.index > last) out.push({ kind: 'text', text: text.slice(last, m.index) });
+    out.push(...splitMentions(text, last, m.index));
     out.push({ kind: 'move', move });
     last = m.index + whole.length;
     pairedWith = number !== undefined && move.side === 'white' ? { number, end: last } : null;
   }
-  if (last < text.length) out.push({ kind: 'text', text: text.slice(last) });
+  out.push(...splitMentions(text, last, text.length));
   return out;
+}
+
+/** Text and piece mentions in `text[from, to)`. */
+function splitMentions(text: string, from: number, to: number): TextSegment[] {
+  const out: TextSegment[] = [];
+  const part = text.slice(from, to);
+  let last = 0;
+  for (const m of part.matchAll(MENTION)) {
+    const [whole, square1, word1, word2, square2] = m;
+    const square = square1 ?? square2;
+    const word = word1 ?? word2;
+    if (m.index > last) out.push({ kind: 'text', text: part.slice(last, m.index) });
+    const owner = YOUR.test(text.slice(0, from + m.index)) ? 'student' : null;
+    out.push({ kind: 'piece', piece: PIECE_WORDS[word.toLowerCase()], square, text: whole, owner });
+    last = m.index + whole.length;
+  }
+  if (last < part.length) out.push({ kind: 'text', text: part.slice(last) });
+  return out;
+}
+
+/** What a text belongs to, so its piece mentions can be given a colour. */
+export type MentionContext = {
+  /** The position the text belongs to (e.g. the node it explains). */
+  fen?: string;
+  /** The final position of the line the text belongs to. */
+  finalFen?: string;
+  /** The student's colour: the owner of "your" pieces. */
+  student?: Colour;
+};
+
+/**
+ * The colour of a mentioned piece, by the first rule that applies:
+ * 1. the piece of that type on that square in `fen`;
+ * 2. the student's colour when the text says "your";
+ * 3. the piece of that type on that square in `finalFen` (e.g. "the f4-pawn
+ *    will fall", said before f4 is played);
+ * 4. otherwise `null`: the mention is shown without an icon.
+ */
+export function mentionColour(mention: PieceMention, { fen, finalFen, student }: MentionContext): Colour | null {
+  const colourOn = (position: string | undefined) => {
+    const found = position ? pieceAt(position, mention.square) : null;
+    return found && found.piece === mention.piece ? found.side : null;
+  };
+  return colourOn(fen) ?? (mention.owner === 'student' ? student : undefined) ?? colourOn(finalFen);
+}
+
+/** The piece on `square` (e.g. "e4") in a FEN, or `null` when it is empty. */
+function pieceAt(fen: string, square: string): { side: Colour; piece: Piece } | null {
+  const rank = fen.split(' ')[0].split('/')[8 - Number(square[1])];
+  if (!rank) return null;
+  let file = 0;
+  const target = square.charCodeAt(0) - 'a'.charCodeAt(0);
+  for (const ch of rank) {
+    if (/\d/.test(ch)) {
+      file += Number(ch);
+      continue;
+    }
+    if (file === target) return { side: ch === ch.toUpperCase() ? 'white' : 'black', piece: ch.toUpperCase() as Piece };
+    file++;
+  }
+  return null;
 }
