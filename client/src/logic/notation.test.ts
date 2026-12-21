@@ -96,13 +96,21 @@ describe('tokenizeText', () => {
     ]);
   });
 
-  it.each([
-    'Develop with Be7 and castle.',
-    'Control the d6-square.',
-    'Strike at d4/e5 first.',
-    'A plain sentence with no moves.',
-  ])('leaves text without numbered moves as plain text: %s', (text) => {
+  it('leaves a sentence without moves or board references as plain text', () => {
+    const text = 'A plain sentence with no moves.';
     expect(tokenizeText(text)).toEqual([{ kind: 'text', text }]);
+  });
+
+  it('keeps an unnumbered piece move apart as a "san" segment: its colour is not certain', () => {
+    expect(tokenizeText('Develop with Be7 and castle.')).toEqual([
+      { kind: 'text', text: 'Develop with ' },
+      { kind: 'san', san: 'Be7', text: 'Be7' },
+      { kind: 'text', text: ' and castle.' },
+    ]);
+    const sans = (text: string) => tokenizeText(text).flatMap((s) => (s.kind === 'san' ? [s.san] : []));
+    expect(sans('Next Nf3, cxd4 and Qxf7# or O-O; then fxg1=N+')).toEqual(['Nf3', 'cxd4', 'Qxf7#', 'O-O', 'fxg1=N+']);
+    // A bare pawn push is a square: "Prepare d4".
+    expect(sans('Prepare d4.')).toEqual([]);
   });
 
   it('does not read words after a white move, or SAN after a black move, as moves', () => {
@@ -197,13 +205,90 @@ describe('tokenizeText: bare piece words', () => {
     'Take the centre.',
     'It is a knight\'s tour.',
     'Develop the knights first.',
-    'Guard the king\'s pawn.',
     'Castle on the kingside or the queenside.',
     'A knight and a bishop.',
     'Knight takes.',
     'Use the queen-side pawns.',
+    'Outside the pawn chain, the pawn structure holds.',
   ])('finds no piece mention in: %s', (text) => {
     expect(mentions(text)).toEqual([]);
+  });
+});
+
+describe('tokenizeText: squares, lines, files and the centre', () => {
+  const refs = (text: string) => tokenizeText(text).filter((s) => s.kind !== 'text');
+
+  it('reads a lone square, with or without "-square", and squares joined by "/" or commas', () => {
+    expect(tokenizeText('The knight guards e4.')).toEqual([
+      { kind: 'text', text: 'The ' },
+      { kind: 'piece', piece: 'N', square: null, text: 'knight', owner: null },
+      { kind: 'text', text: ' guards ' },
+      { kind: 'square', square: 'e4', text: 'e4' },
+      { kind: 'text', text: '.' },
+    ]);
+    expect(refs('Control the d6-square, then g4/h3 and c5, d5')).toEqual([
+      { kind: 'square', square: 'd6', text: 'd6-square' },
+      { kind: 'square', square: 'g4', text: 'g4' },
+      { kind: 'square', square: 'h3', text: 'h3' },
+      { kind: 'square', square: 'c5', text: 'c5' },
+      { kind: 'square', square: 'd5', text: 'd5' },
+    ]);
+  });
+
+  it('reads two squares joined by a dash as a line, "diagonal" included', () => {
+    expect(refs('It stares down the c4–f7 diagonal; then b4-b5 and d8-h4')).toEqual([
+      { kind: 'line', from: 'c4', to: 'f7', text: 'c4–f7 diagonal' },
+      { kind: 'line', from: 'b4', to: 'b5', text: 'b4-b5' },
+      { kind: 'line', from: 'd8', to: 'h4', text: 'd8-h4' },
+    ]);
+  });
+
+  it('reads "<file>-file" as a file', () => {
+    expect(refs('Castle onto the half-open f-file.')).toEqual([{ kind: 'file', file: 'f', text: 'f-file' }]);
+  });
+
+  it('reads "the centre" (or center) as the four centre squares', () => {
+    expect(refs('Take the centre, the center.')).toEqual([
+      { kind: 'area', squares: ['d4', 'e4', 'd5', 'e5'], text: 'centre' },
+      { kind: 'area', squares: ['d4', 'e4', 'd5', 'e5'], text: 'center' },
+    ]);
+    expect(refs('A centralised knight.')).toEqual([]);
+  });
+
+  it('reads "the kingside" and "your queenside" as their half of the board, but not "kingside knight" or "castle kingside"', () => {
+    const areas = (text: string) =>
+      tokenizeText(text).flatMap((s) => (s.kind === 'area' ? [[s.text, s.squares.length, s.squares[0]]] : []));
+    expect(areas('Cramp the kingside and weaken your queenside.')).toEqual([
+      ['kingside', 32, 'e1'],
+      ['queenside', 32, 'a1'],
+    ]);
+    expect(areas('Develop the kingside knight, then castle kingside.')).toEqual([]);
+  });
+
+  it('reads "<file>-pawn", "king pawn" and "queen’s pawn" as a pawn on that file', () => {
+    expect(refs('Keep the f-pawn free; your e-pawn; the king pawn and the queen’s pawn')).toEqual([
+      { kind: 'piece', piece: 'P', square: null, file: 'f', text: 'f-pawn', owner: null },
+      { kind: 'piece', piece: 'P', square: null, file: 'e', text: 'e-pawn', owner: 'student' },
+      { kind: 'piece', piece: 'P', square: null, file: 'e', text: 'king pawn', owner: null },
+      { kind: 'piece', piece: 'P', square: null, file: 'd', text: 'queen’s pawn', owner: null },
+    ]);
+  });
+
+  it('takes a piece\'s colour from "White’s", "Black\'s" or "the black …"', () => {
+    const owners = (text: string) =>
+      tokenizeText(text).flatMap((s) => (s.kind === 'piece' ? [[s.text, s.owner]] : []));
+    expect(owners('White’s queen, Black\'s c5-bishop and the black king')).toEqual([
+      ['queen', 'white'],
+      ['c5-bishop', 'black'],
+      ['black king', 'black'],
+    ]);
+  });
+
+  it('leaves moves and piece mentions to their own segments', () => {
+    expect(refs('After 3.f4 the e4-pawn')).toEqual([
+      { kind: 'move', move: { prefix: '3.', side: 'white', piece: 'P', san: 'f4' } },
+      { kind: 'piece', piece: 'P', square: 'e4', text: 'e4-pawn', owner: null },
+    ]);
   });
 });
 
@@ -294,6 +379,83 @@ describe('resolveMention', () => {
 
   it('reads a bare word at the start position as the student\'s piece', () => {
     expect(resolveMention(mention('the queen'), { fen: START, student: 'black' })).toEqual({ side: 'black', square: 'd8' });
+  });
+
+  it('finds a file pawn: the only one of its side on that file', () => {
+    const afterNc3 = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2';
+    expect(resolveMention(mention('keeps the f-pawn free'), { fen: afterNc3 })).toEqual({ side: 'white', square: 'f2' });
+    expect(resolveMention(mention('your e-pawn'), { fen: afterNc3, student: 'black' })).toEqual({
+      side: 'black',
+      square: 'e5',
+    });
+  });
+
+  it('finds a file pawn that the last move took off its file ("Recapture with the c-pawn")', () => {
+    // Caro-Kann Exchange: 1.e4 c6 2.d4 d5 3.exd5 cxd5.
+    const fen = 'rnbqkbnr/pp2pppp/8/3p4/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4';
+    expect(resolveMention(mention('with the c-pawn'), { fen, lastMove: { from: 'c6', to: 'd5' } })).toEqual({
+      side: 'black',
+      square: 'd5',
+    });
+    expect(resolveMention(mention('with the c-pawn'), { fen })).toBeNull();
+  });
+
+  it('takes the side from "White’s" or "Black’s"', () => {
+    expect(resolveMention(mention('White’s queen'), { fen: AFTER_NF3 })).toEqual({ side: 'white', square: 'd1' });
+    expect(resolveMention(mention('the black queen'), { fen: AFTER_NF3 })).toEqual({ side: 'black', square: 'd8' });
+    expect(mentionColour(mention('White’s f4-pawn'), { fen: AFTER_NF3 })).toBe('white');
+  });
+
+  it('finds the opponent\'s piece that the last move attacks ("the knight retreats and attacks the bishop")', () => {
+    // Caro-Kann Classical: … 4.Nxe4 Bf5 5.Ng3, the knight on g3 hits the f5-bishop.
+    const fen = 'rn1qkbnr/pp2pppp/2p5/5b2/3P4/6N1/PPP2PPP/R1BQKBNR b KQkq - 2 5';
+    const context = { fen, lastMove: { from: 'e4', to: 'g3' } };
+    expect(resolveMention(mention('attacks the bishop'), context)).toEqual({ side: 'black', square: 'f5' });
+    // "your knight", attacked by the pawn that just moved: Vienna … 5.Nxe4 d5.
+    const afterD5 = 'rnbqkb1r/ppp2ppp/8/3p4/4Np2/8/PPPP2PP/R1BQKBNR w KQkq d6 0 6';
+    expect(
+      resolveMention(mention('Black attacks your knight'), { fen: afterD5, student: 'white', lastMove: { from: 'd7', to: 'd5' } }),
+    ).toEqual({ side: 'white', square: 'e4' });
+  });
+
+  it('takes a piece the last move captured to the capture square ("Take the queen with check")', () => {
+    // Elephant Trap: … 8.Qd2 Bxd2+, Black's bishop has just taken the queen on d2.
+    const fen = 'r1b1k2r/pppn1ppp/8/3n4/3P4/4P3/PP1b1PPP/R3KBNR w KQkq - 0 9';
+    const context = { fen, lastMove: { from: 'b4', to: 'd2', captured: 'Q' as const } };
+    expect(resolveMention(mention('Take the queen with check'), context)).toEqual({
+      side: 'white',
+      square: 'd2',
+      captured: true,
+    });
+    // A pawn that takes a pawn: "the pawn" is the one that moved, not the one it took.
+    const fxe5 = 'rnbqkb1r/ppp2ppp/5n2/3pP3/4P3/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 4';
+    expect(resolveMention(mention('The pawn gains space'), { fen: fxe5, lastMove: { from: 'f4', to: 'e5', captured: 'P' as const } })).toEqual({
+      side: 'white',
+      square: 'e5',
+    });
+  });
+
+  it('takes "the king" of the side in check ("the king has only e7")', () => {
+    // Légal: … 8.Bxf7+, Black is in check.
+    const fen = 'r2qkb1r/ppp2Bpp/2np4/4N3/4P3/2N4P/PPPP1PP1/R1BbK2R b KQkq - 0 8';
+    expect(resolveMention(mention('the king has only e7'), { fen, lastMove: { from: 'c4', to: 'f7' } })).toEqual({
+      side: 'black',
+      square: 'e8',
+    });
+  });
+
+  it('takes "your bishop" to the capture square even when a bishop took it', () => {
+    // Albin: … 5.Bxb4, White's bishop took Black's on b4.
+    const fen = 'rnbqk1nr/ppp2ppp/8/4P3/1BP5/4p3/PP3PPP/RN1QKBNR b KQkq - 0 5';
+    const context = { fen, student: 'black' as const, lastMove: { from: 'd2', to: 'b4', captured: 'B' as const } };
+    expect(resolveMention(mention('White takes your bishop'), context)).toEqual({ side: 'black', square: 'b4', captured: true });
+  });
+
+  it('reads "the king knight" and "the queen knight" as a knight', () => {
+    expect(tokenizeText('Develop the king knight; Black develops the queen’s knight.').filter((s) => s.kind === 'piece')).toEqual([
+      { kind: 'piece', piece: 'N', square: null, text: 'king knight', owner: null },
+      { kind: 'piece', piece: 'N', square: null, text: 'queen’s knight', owner: null },
+    ]);
   });
 
   it('gives a mention with a square its square and colour', () => {

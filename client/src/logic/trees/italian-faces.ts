@@ -41,13 +41,13 @@ export const italianFaces: RepertoireTree = {
                                   m(
                                     'a6',
                                     'good',
-                                    'Make luft for the bishop: after b4 it retreats to a7 instead of being chased to b6 and traded.',
+                                    'Make luft for the c5-bishop: after b4 it retreats to a7 instead of being chased to b6 and traded.',
                                     [
                                       m('a4', 'good', 'White grabs space on the queenside.', [
                                         m(
                                           'O-O',
                                           'good',
-                                          'Castle: your king is safe and the f8-rook joins the game. Next …Ba7 (after a b4 or d4 push) keeps the bishop on the a7–g1 diagonal. A sound, level position.',
+                                          'Castle: your king is safe and the f8-rook joins the game. Next …Ba7 (after a b4 or d4 push) keeps the c5-bishop on the a7–g1 diagonal. A sound, level position.',
                                           [],
                                           {
                                             goal: {
@@ -131,7 +131,7 @@ export const italianFaces: RepertoireTree = {
                         m(
                           'd5',
                           'good',
-                          'Block the c4-bishop’s diagonal with a pawn — the only good defence of f7.',
+                          'Block the c4–f7 diagonal with a pawn — the only good defence of f7.',
                           [
                             m('exd5', 'good', 'White takes the pawn.', [
                               m(
@@ -145,7 +145,7 @@ export const italianFaces: RepertoireTree = {
                                         m(
                                           'bxc6',
                                           'good',
-                                          'Recapture with tempo on the b5-bishop; the b-file opens for your rook.',
+                                          'Recapture with tempo on the b5-bishop; the b-file opens for your a8-rook.',
                                           [
                                             m('Bd3', 'good', 'The modern retreat.', [
                                               m(

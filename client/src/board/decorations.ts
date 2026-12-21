@@ -5,7 +5,8 @@
  * from the tree's own arrows/highlights. Selection marks are background images,
  * so they sit on top of a highlight's background colour instead of replacing it.
  * The hover hint is drawn last, on top of everything: a yellow tint on the
- * hovered piece, orange arrows for its lines and attacks, red for its attackers.
+ * hovered piece or square, orange arrows for lines and attacks, red for
+ * attackers, green for guards and grey for moves.
  */
 import type { CSSProperties } from 'react';
 import type { Arrow } from 'react-chessboard';
@@ -36,6 +37,7 @@ const HOVER_COLOURS: Record<HintArrowKind, string> = {
   line: 'rgba(249, 115, 22, 0.85)',
   attack: 'rgba(234, 88, 12, 0.9)',
   attacker: 'rgba(220, 38, 38, 0.9)',
+  guard: 'rgba(22, 163, 74, 0.85)',
 };
 const HOVER_TINT = 'linear-gradient(rgba(250, 204, 21, 0.6), rgba(250, 204, 21, 0.6))';
 

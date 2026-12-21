@@ -20,7 +20,7 @@ export const viennaPlays: RepertoireTree = {
               m(
                 'f4',
                 'good',
-                'The Vienna Gambit: the f-pawn attacks e5. If it gets to fxe5, the f6-knight is kicked and the f-file opens for your rook.',
+                'The Vienna Gambit: the f-pawn attacks e5. If it gets to fxe5, the f6-knight is kicked and the f-file opens for your h1-rook.',
                 [
                   // ── Main line: 3…d5 ───────────────────────────────────────────
                   m(
@@ -53,7 +53,7 @@ export const viennaPlays: RepertoireTree = {
                                           m(
                                             'Bd3',
                                             'good',
-                                            'Develop the bishop to its best diagonal, hitting the e4-knight and aiming at h7 once Black castled.',
+                                            'Develop the bishop to its best diagonal, b1–h7, hitting the e4-knight and aiming at h7 once Black castled.',
                                             [],
                                             {
                                               goal: {
@@ -170,7 +170,7 @@ export const viennaPlays: RepertoireTree = {
                             m(
                               'Bb5',
                               'good',
-                              'Pin the c6-knight to the king — the main defender of e5 is now tied down.',
+                              'Pin the c6-knight to Black’s king — the main defender of e5 is now tied down.',
                               [
                                 m('exf4', 'good', 'Black releases the tension and takes the pawn.', [
                                   m(
@@ -206,7 +206,7 @@ export const viennaPlays: RepertoireTree = {
               'good',
               'Black develops the queen knight instead, so 3.f4 exf4 would be less effective here.',
               [
-                m('Bc4', 'good', 'Develop the bishop to its active diagonal, aiming at the weak f7-square.', [
+                m('Bc4', 'good', 'Develop the bishop to the active a2–g8 diagonal, aiming at the weak f7-square.', [
                   m('Bc5', 'good', 'Black copies you, also aiming at f2.', [
                     m(
                       'Qg4',

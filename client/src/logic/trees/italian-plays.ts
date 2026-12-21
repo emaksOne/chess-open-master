@@ -30,7 +30,7 @@ export const italianPlays: RepertoireTree = {
                         m(
                           'd4',
                           'good',
-                          'Strike now: d4 hits the c5-bishop and the e5-pawn at once. If Black takes, cxd4 gives you two pawns side by side in the centre.',
+                          'Strike now: d4 hits the c5-bishop and the e5-pawn at once. If Black takes with …exd4, cxd4 gives you two pawns side by side in the centre.',
                           [
                             m('exd4', 'good', 'Black gives up the centre pawn rather than retreat passively.', [
                               m(
@@ -84,12 +84,12 @@ export const italianPlays: RepertoireTree = {
                       'good',
                       'Go for f7: the g5-knight and the c4-bishop both hit it, threatening Nxf7 forking queen and rook.',
                       [
-                        m('d5', 'good', 'The only good defence: block the c4-bishop’s diagonal with a pawn.', [
-                          m('exd5', 'good', 'Take the pawn; the d5-pawn keeps the diagonal to f7 shut for Black.', [
+                        m('d5', 'good', 'The only good defence: block the c4–f7 diagonal with a pawn.', [
+                          m('exd5', 'good', 'Take the pawn; the d5-pawn keeps the c4–f7 diagonal shut for Black.', [
                             m(
                               'Na5',
                               'good',
-                              'The best reply: the knight attacks your c4-bishop and gives up the pawn for fast development.',
+                              'The best reply: the knight attacks your c4-bishop and gives up the pawn on d5 for fast development.',
                               [
                                 m(
                                   'Bb5+',
@@ -100,7 +100,7 @@ export const italianPlays: RepertoireTree = {
                                       m(
                                         'dxc6',
                                         'good',
-                                        'Take: the c6-pawn would otherwise chase your bishop with tempo. After …bxc6 retreat with Bd3 (or Be2): you are a pawn up, Black has quick development — roughly level.',
+                                        'Take: the c6-pawn would otherwise chase your b5-bishop with tempo. After …bxc6 retreat with Bd3 (or Be2): you are a pawn up, Black has quick development — roughly level.',
                                         [],
                                         {
                                           goal: {
@@ -127,7 +127,7 @@ export const italianPlays: RepertoireTree = {
                                 m(
                                   'Nxf7',
                                   'punish',
-                                  'The Fried Liver sacrifice: the knight takes f7, forking queen and h8-rook and dragging the king out.',
+                                  'The Fried Liver sacrifice: the knight takes f7, forking queen and h8-rook and dragging Black’s king out.',
                                   [
                                     m('Kxf7', 'neutral', 'Black takes the knight; the king is now exposed.', [
                                       m(
@@ -181,7 +181,7 @@ export const italianPlays: RepertoireTree = {
                     m(
                       'Nxd4',
                       'punish',
-                      'Don’t take on e5 — just trade the d4-knight off. Black’s pawn lands on d4 and you are well ahead in development.',
+                      'Don’t take on e5 — just trade the d4-knight off. Black’s e-pawn lands on d4 and you are well ahead in development.',
                       [
                         m('exd4', 'neutral', 'Black recaptures; the d4-pawn is now a target.', [
                           m(
@@ -211,7 +211,7 @@ export const italianPlays: RepertoireTree = {
                 // ── Légal mate pattern ────────────────────────────────────
                 m('d6', 'neutral', 'A solid, slightly passive choice: Black supports e5 with a pawn.', [
                   m('Nc3', 'good', 'Develop and guard d5, a key square for the Légal pattern.', [
-                    m('Bg4', 'neutral', 'Black pins your f3-knight to the queen.', [
+                    m('Bg4', 'neutral', 'Black pins your f3-knight to your queen.', [
                       m('h3', 'good', 'Ask the bishop: take on f3 or retreat.', [
                         m(
                           'Bh5',
@@ -256,12 +256,12 @@ export const italianPlays: RepertoireTree = {
                                 m(
                                   'Nxe5',
                                   'good',
-                                  'Black’s best: take the knight instead of the queen.',
+                                  'Black’s best: take the knight instead of White’s queen.',
                                   [
                                     m(
                                       'Qxh5',
                                       'good',
-                                      'Your queen takes the bishop that was pinning nothing. If Black grabs your bishop with …Nxc4, Qb5+ forks king and knight and wins the piece back — you stay a clean pawn up.',
+                                      'Your queen takes the bishop that was pinning nothing. If Black grabs your c4-bishop with …Nxc4, Qb5+ forks king and knight and wins the piece back — you stay a clean pawn up.',
                                       [],
                                       {
                                         goal: { kind: 'better-position', summary: 'A healthy extra pawn and the better development.' },

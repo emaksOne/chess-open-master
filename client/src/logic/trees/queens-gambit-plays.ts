@@ -25,10 +25,10 @@ export const queensGambitPlays: RepertoireTree = {
                   m(
                     'Bg5',
                     'good',
-                    'Pin the f6-knight to the queen. The f6-knight is a key defender of d5, so pinning it adds pressure on Black’s centre.',
+                    'Pin the f6-knight to Black’s queen. The f6-knight is a key defender of d5, so pinning it adds pressure on Black’s centre.',
                     [
-                      m('Be7', 'good', 'Black breaks the pin by putting the bishop between the knight and the queen.', [
-                        m('e3', 'good', 'Open the diagonal for the f1-bishop and lock in your d4-pawn. Your dark-squared bishop is already outside the pawn chain.', [
+                      m('Be7', 'good', 'Black breaks the pin by putting the bishop between the f6-knight and the queen.', [
+                        m('e3', 'good', 'Open the f1–a6 diagonal for the f1-bishop and lock in your d4-pawn. Your dark-squared bishop is already outside the pawn chain.', [
                           m('O-O', 'good', 'Black castles to safety.', [
                             m(
                               'Nf3',
@@ -54,17 +54,17 @@ export const queensGambitPlays: RepertoireTree = {
                         'Black blocks with the b8-knight instead. It looks as if the d5-pawn is weak now — careful, this sets the Elephant Trap.',
                         [
                           m('cxd5', 'good', 'Release the tension: the Exchange gives you a clear plan against Black’s d5-pawn.', [
-                            m('exd5', 'good', 'Black recaptures with the pawn, opening the e-file and the c8-bishop’s diagonal.', [
+                            m('exd5', 'good', 'Black recaptures with the pawn, opening the e-file and the c8–h3 diagonal.', [
                               m(
                                 'e3',
                                 'good',
-                                'Do NOT grab the pawn with 6.Nxd5?? — that is the Elephant Trap: 6…Nxd5! 7.Bxd8 Bb4+ 8.Qd2 Bxd2+ 9.Kxd2 Kxd8 and Black wins a piece. The f6-knight only looks pinned: if you take the queen, Bb4+ wins yours back. Just open the f1-bishop with e3.',
+                                'Do NOT grab the d5-pawn with 6.Nxd5?? — that is the Elephant Trap: 6…Nxd5! 7.Bxd8 Bb4+ 8.Qd2 Bxd2+ 9.Kxd2 Kxd8 and Black wins a piece. The f6-knight only looks pinned: if you take Black’s queen, …Bb4+ wins yours back. Just open the f1-bishop with e3.',
                                 [
                                   m('c6', 'good', 'Black firms up the d5-pawn and prepares …Bd6 or …Be7.', [
                                     m(
                                       'Bd3',
                                       'good',
-                                      'Develop the bishop to its best diagonal, aiming at h7. Next: Qc2, Nge2 or Nf3, and either castle short or start the minority attack with b4-b5.',
+                                      'Develop the bishop to its best diagonal, b1–h7, aiming at h7. Next: Qc2, Nge2 or Nf3, and either castle short or start the minority attack with b4-b5.',
                                       [],
                                       {
                                         goal: {
@@ -104,7 +104,7 @@ export const queensGambitPlays: RepertoireTree = {
                 m(
                   'e3',
                   'good',
-                  'Open the f1-bishop’s diagonal so it can take back on c4. You also keep your d4-pawn guarded.',
+                  'Open the f1–a6 diagonal so the f1-bishop can take back on c4. You also keep your d4-pawn guarded.',
                   [
                     m('Nf6', 'good', 'Black develops and stops you from playing e4 in one go.', [
                       m('Bxc4', 'good', 'Win the pawn back. Material is level and your bishop is active on c4.', [
@@ -147,7 +147,7 @@ export const queensGambitPlays: RepertoireTree = {
                                       m(
                                         'Nc3',
                                         'good',
-                                        'Develop calmly. Don’t take on a8: 8.Qxa8?? Qxa8 loses your queen for a rook. You are a clean pawn up with a safe position.',
+                                        'Develop calmly. Don’t take on a8: 7.Qxa8?? Qxa8 loses your queen for a rook. You are a clean pawn up with a safe position.',
                                         [],
                                         {
                                           goal: { kind: 'better-position', summary: 'An extra pawn and the more active pieces.' },
@@ -177,7 +177,7 @@ export const queensGambitPlays: RepertoireTree = {
                     m('b5', 'neutral', 'Black tries to hold the extra c4-pawn with another pawn. Risky: it loosens the queenside, and you go after it at once.', [
                       m('a4', 'good', 'Undermine the b5-pawn at once: it is what holds c4.', [
                         m('c6', 'neutral', 'Black props up the b5-pawn with another pawn.', [
-                          m('axb5', 'good', 'Take: this opens the a-file for your a1-rook. If Black recaptures with the c6-pawn, the long diagonal to the a8-rook opens as well.', [
+                          m('axb5', 'good', 'Take: this opens the a-file for your a1-rook. If Black recaptures with the c6-pawn, the long h1–a8 diagonal to the a8-rook opens as well.', [
                             m(
                               'cxb5',
                               'mistake',
@@ -186,7 +186,7 @@ export const queensGambitPlays: RepertoireTree = {
                                 m(
                                   'Qf3',
                                   'punish',
-                                  'The queen hits the a8-rook along the diagonal. Black cannot keep everything: …Nc6 is met by Qxc6+, winning a knight.',
+                                  'The queen hits the a8-rook along the f3–a8 diagonal. Black cannot keep everything: …Nc6 is met by Qxc6+, winning a knight.',
                                   [],
                                   {
                                     goal: { kind: 'win-material', summary: 'Black’s queenside falls apart: you win a piece or the a8-rook.' },
@@ -211,12 +211,12 @@ export const queensGambitPlays: RepertoireTree = {
             m(
               'c6',
               'good',
-              'The Slav: Black defends the d5-pawn with the c-pawn, keeping the c8-bishop’s diagonal open.',
+              'The Slav: Black defends the d5-pawn with the c-pawn, keeping the c8–h3 diagonal open for the c8-bishop.',
               [
                 m('Nf3', 'good', 'Develop and keep control of e5.', [
                   m('Nf6', 'good', 'Black develops and guards d5 again.', [
-                    m('Nc3', 'good', 'More pressure on d5, and now …dxc4 really threatens to keep the pawn with …b5.', [
-                      m('dxc4', 'good', 'Black takes now that you have committed the knight.', [
+                    m('Nc3', 'good', 'More pressure on d5, and now …dxc4 really threatens to hold the extra pawn with …b5.', [
+                      m('dxc4', 'good', 'Black takes now that you have committed the c3-knight.', [
                         m('a4', 'good', 'Discourage …b5, so the c4-pawn is hard to defend.', [
                           m('Bf5', 'good', 'Black develops the bishop outside the pawn chain — the Slav’s main idea.', [
                             m('e3', 'good', 'Open the f1-bishop to win back the c4-pawn.', [

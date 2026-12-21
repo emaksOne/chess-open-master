@@ -26,7 +26,7 @@ export const queensGambitFaces: RepertoireTree = {
               [
                 m('Nc3', 'good', 'White adds a second attacker on d5.', [
                   m('Nf6', 'good', 'Develop and defend d5 again with the knight.', [
-                    m('Bg5', 'good', 'White pins your f6-knight to the queen, pressuring d5 indirectly.', [
+                    m('Bg5', 'good', 'White pins your f6-knight to your queen, pressuring d5 indirectly.', [
                       m('Be7', 'good', 'Break the pin by putting the bishop between the knight on f6 and your queen.', [
                         m('e3', 'good', 'White opens the f1-bishop and locks in the d4-pawn.', [
                           m('O-O', 'good', 'Castle: your king is safe before anything opens up.', [
@@ -36,7 +36,7 @@ export const queensGambitFaces: RepertoireTree = {
                                   m(
                                     'b6',
                                     'good',
-                                    'The Tartakower: …b6 and …Bb7 solve your one problem piece, the c8-bishop, by putting it on the long diagonal.',
+                                    'The Tartakower: …b6 and …Bb7 solve your one problem piece, the c8-bishop, by putting it on the long a8–h1 diagonal.',
                                     [],
                                     {
                                       goal: {
@@ -76,7 +76,7 @@ export const queensGambitFaces: RepertoireTree = {
                             ]),
                           ]),
                           m('cxd5', 'good', 'The Exchange: White trades on d5.', [
-                            m('exd5', 'good', 'Recapture with the pawn: it opens the c8-bishop’s diagonal.', [
+                            m('exd5', 'good', 'Recapture with the pawn: it opens the c8–h3 diagonal for the c8-bishop.', [
                               m(
                                 'Nxd5',
                                 'mistake',
@@ -137,7 +137,7 @@ export const queensGambitFaces: RepertoireTree = {
                                   m(
                                     'Nbd7',
                                     'good',
-                                    'Develop the b8-knight; next castle, …Re8 and …Nf8. Solid and comfortable.',
+                                    'Develop the b8-knight; next …O-O, …Re8 and …Nf8. Solid and comfortable.',
                                     [],
                                     {
                                       goal: { kind: 'good-position', summary: 'A sturdy Carlsbad structure: you are safe and close to equal.' },
@@ -164,7 +164,7 @@ export const queensGambitFaces: RepertoireTree = {
               [
                 m('Nf3', 'good', 'White develops and stops …e5.', [
                   m('Nf6', 'good', 'Develop and keep an eye on e4.', [
-                    m('e3', 'good', 'White prepares Bxc4 to win the pawn back.', [
+                    m('e3', 'good', 'White prepares Bxc4 to win the c4-pawn back.', [
                       m('e6', 'good', 'Open the f8-bishop. Holding the c4-pawn with …b5 would only weaken your queenside.', [
                         m('Bxc4', 'good', 'White regains the pawn.', [
                           m('c5', 'good', 'Strike at the d4-pawn: the standard way to free your game in the QGA.', [

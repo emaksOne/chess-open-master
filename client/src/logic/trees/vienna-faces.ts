@@ -25,7 +25,7 @@ export const viennaFaces: RepertoireTree = {
                   m(
                     'd5',
                     'good',
-                    'Strike back in the centre! Instead of defending e5, you attack e4, so the knight can land there after fxe5.',
+                    'Strike back in the centre! Instead of defending e5, you attack e4, so the f6-knight can land there after fxe5.',
                     [
                       // ── Main line: 4.fxe5 Nxe4 ─────────────────────────────────
                       m('fxe5', 'good', 'White takes on e5 and attacks your f6-knight.', [
@@ -66,7 +66,7 @@ export const viennaFaces: RepertoireTree = {
                                 m(
                                   'Nc6',
                                   'punish',
-                                  'Develop and attack e5. If 6.Nxe4, then 6…Nd4! hits the queen and c2 first, and …dxe4 follows with a big lead in development.',
+                                  'Develop and attack e5. If 6.Nxe4, then 6…Nd4! hits White’s queen and c2 first, and …dxe4 follows with a big lead in development.',
                                   [
                                     m('Nf3', 'good', 'White guards e5.', [
                                       m(
@@ -108,7 +108,7 @@ export const viennaFaces: RepertoireTree = {
                                 m(
                                   'Bb4',
                                   'good',
-                                  'Pin the c3-knight to the king so it cannot recapture on e4 safely.',
+                                  'Pin the c3-knight to White’s king so it cannot recapture on e4 safely.',
                                   [
                                     m('dxe4', 'good', 'White takes the pawn.', [
                                       m(
@@ -201,7 +201,7 @@ export const viennaFaces: RepertoireTree = {
                         m(
                           'Nf6',
                           'good',
-                          'Develop and attack e4. You are ready to castle while the bishop controls the a7–g1 diagonal.',
+                          'Develop and attack e4. You are ready to castle while the c5-bishop controls the a7–g1 diagonal.',
                           [],
                           {
                             goal: { kind: 'good-position', summary: 'Comfortable development and a strong c5-bishop — level.' },

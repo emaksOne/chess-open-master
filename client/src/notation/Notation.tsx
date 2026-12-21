@@ -6,15 +6,9 @@
 import { Children, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { defaultPieces } from 'react-chessboard';
 import { useHoverHints, type HoverHintApi } from '../board/BoardProvider';
-import { hoverHint, type HoverHint } from '../logic/hoverHints';
-import {
-  describeMove,
-  resolveMention,
-  tokenizeText,
-  type MentionContext,
-  type MoveParts,
-  type Piece,
-} from '../logic/notation';
+import type { HoverHint } from '../logic/hoverHints';
+import { describeMove, type MentionContext, type MoveParts, type Piece } from '../logic/notation';
+import { hintSegments } from '../logic/textHints';
 import type { Colour } from '../logic/openings';
 import type { Label } from '../logic/tree';
 
@@ -65,9 +59,9 @@ type RichTextProps = {
   /** The position (and line) the text belongs to: gives piece mentions their colour. */
   context?: MentionContext;
   /**
-   * Opt in to hover hints: hovering (or focusing) a piece or move shows it on
-   * the board. Only takes effect while `context.fen` is the board position, so
-   * pass it only for text about the position on the board right now.
+   * Opt in to hover hints: hovering (or focusing) a piece, square, line or move
+   * shows it on the board. Only takes effect while `context.fen` is the board
+   * position, so pass it only for text about the position on the board right now.
    */
   interactive?: boolean;
 };
@@ -76,32 +70,18 @@ type RichTextProps = {
  * Free text (explanations, line names, goals) with its numbered moves drawn as
  * moves and its piece mentions ("e4-pawn", "the knight") given a piece icon. A
  * mention whose piece `context` cannot tell stays plain text. With
- * `interactive`, pieces and moves that have something to show on the board are
- * marked and show it on hover or focus.
+ * `interactive`, every piece, square, line, file and move that has something to
+ * show on the board is marked and shows it on hover or focus.
  */
 export function RichText({ text, context = {}, interactive = false }: RichTextProps) {
   const hints = useHoverHints();
   const live = interactive && hints !== null && context.fen === hints.hintPosition.fen ? hints : null;
-  const position = live?.hintPosition;
+  const position = live?.hintPosition ?? null;
   const { fen, finalFen, student } = context;
-  const segments = useMemo(() => {
-    const mentionContext: MentionContext = { fen, finalFen, student, lastMove: position?.lastMove };
-    return tokenizeText(text).map((segment) => {
-      if (segment.kind === 'text') return segment;
-      if (segment.kind === 'move') {
-        const { move } = segment;
-        const number = move.prefix ? Number.parseInt(move.prefix, 10) : NaN;
-        const hint = position
-          ? hoverHint({ kind: 'move', san: move.san, side: move.side, number: Number.isNaN(number) ? undefined : number }, position)
-          : null;
-        return { ...segment, hint };
-      }
-      const resolved = resolveMention(segment, mentionContext);
-      const hint =
-        resolved && position ? hoverHint({ kind: 'piece', square: resolved.square, piece: segment.piece }, position) : null;
-      return { ...segment, side: resolved?.side ?? null, hint };
-    });
-  }, [text, fen, finalFen, student, position]);
+  const segments = useMemo(
+    () => hintSegments(text, { fen, finalFen, student }, position),
+    [text, fen, finalFen, student, position],
+  );
 
   return (
     <>
@@ -114,13 +94,26 @@ export function RichText({ text, context = {}, interactive = false }: RichTextPr
             </HoverHintSpan>
           );
         }
-        if (!segment.side) return segment.text;
+        if (segment.kind === 'piece') {
+          if (!segment.side) {
+            return (
+              <HoverHintSpan key={i} hint={segment.hint} hints={live}>
+                {segment.text}
+              </HoverHintSpan>
+            );
+          }
+          return (
+            <HoverHintSpan key={i} hint={segment.hint} hints={live}>
+              <span className="notation-piece">
+                <PieceIcon side={segment.side} piece={segment.piece} />
+                {segment.text}
+              </span>
+            </HoverHintSpan>
+          );
+        }
         return (
           <HoverHintSpan key={i} hint={segment.hint} hints={live}>
-            <span className="notation-piece">
-              <PieceIcon side={segment.side} piece={segment.piece} />
-              {segment.text}
-            </span>
+            {segment.text}
           </HoverHintSpan>
         );
       })}

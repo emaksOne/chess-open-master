@@ -22,7 +22,7 @@ export const caroKannFaces: RepertoireTree = {
               m(
                 'e5',
                 'good',
-                'The Advance: gain space, take f6 away from Black’s knight and cramp the kingside.',
+                'The Advance: gain space, take f6 away from Black’s g8-knight and cramp the kingside.',
                 [
                   m('Bf5', 'good', 'Black develops the bishop before closing it in with …e6.', [
                     m('Nf3', 'good', 'The Short system: simple development, castle, then decide on c3 or c4.', [
@@ -30,7 +30,7 @@ export const caroKannFaces: RepertoireTree = {
                         m(
                           'Be2',
                           'good',
-                          'Develop modestly and castle. Do not play Nh4 yet: after …e6 the knight would hang to …Qxh4.',
+                          'Develop modestly and castle. Do not play Nh4 yet: the knight on h4 would hang to …Qxh4, because the e6-pawn has opened the d8–h4 diagonal.',
                           [
                             m('c5', 'good', 'Black hits d4, the base of White’s chain.', [
                               m('O-O', 'good', 'Castle first; the king is safe and the rook can come to e1 or c1.', [
@@ -110,7 +110,7 @@ export const caroKannFaces: RepertoireTree = {
                           m(
                             'Qe2',
                             'good',
-                            'Set the trap: the queen pins the e7-pawn to the king, so d6 is a hole the knight can jump into.',
+                            'Set the trap: the queen pins the e7-pawn to Black’s king, so d6 is a hole the e4-knight can jump into.',
                             [
                               m(
                                 'Ngf6',

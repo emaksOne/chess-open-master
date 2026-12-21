@@ -19,7 +19,7 @@ export const caroKannPlays: RepertoireTree = {
             'Strike at e4 at once. White must decide: push past (3.e5), defend (3.Nc3) or exchange (3.exd5).',
             [
               // ── Advance (main line) ───────────────────────────────────
-              m('e5', 'good', 'The Advance Variation: White gains space and takes the f6-square from Black’s knight.', [
+              m('e5', 'good', 'The Advance Variation: White gains space and takes the f6-square from Black’s g8-knight.', [
                 m(
                   'Bf5',
                   'good',
@@ -43,7 +43,7 @@ export const caroKannPlays: RepertoireTree = {
                                       m(
                                         'cxd4',
                                         'good',
-                                        'Release the tension on Black’s terms. After cxd4 the knight goes …Nge7–f5 to pile on d4, and the game is level.',
+                                        'Release the tension on Black’s terms. After cxd4 the g8-knight goes …Nge7–f5 to pile on d4, and the game is level.',
                                         [],
                                         {
                                           goal: {
@@ -94,7 +94,7 @@ export const caroKannPlays: RepertoireTree = {
                 'good',
                 'White defends e4 with the knight and keeps all options open.',
                 [
-                  m('dxe4', 'good', 'Take on e4: Black gives up the centre pawn but gains time against the knight.', [
+                  m('dxe4', 'good', 'Take on e4: Black gives up the centre pawn but gains time against the c3-knight.', [
                     m('Nxe4', 'good', 'White recaptures with a well-placed knight.', [
                       m(
                         'Bf5',
@@ -103,13 +103,13 @@ export const caroKannPlays: RepertoireTree = {
                         [
                           m('Ng3', 'good', 'The knight retreats and attacks the bishop.', [
                             m('Bg6', 'good', 'Keep the bishop on the active h7–b1 diagonal.', [
-                              m('h4', 'good', 'White threatens h5, trapping the bishop.', [
-                                m('h6', 'good', 'Give the bishop a retreat on h7 so h5 does not trap it.', [
+                              m('h4', 'good', 'White threatens h5, trapping the g6-bishop.', [
+                                m('h6', 'good', 'Give the g6-bishop a retreat on h7 so h5 does not trap it.', [
                                   m('h5', 'good', 'White gains space; the bishop has to step back.', [
                                     m(
                                       'Bh7',
                                       'good',
-                                      'The bishop stays on its diagonal. Black follows with …Nd7, …e6, …Ngf6 and has no weaknesses.',
+                                      'The bishop stays on its h7–b1 diagonal. Black follows with …Nd7, …e6, …Ngf6 and has no weaknesses.',
                                       [],
                                       {
                                         goal: {
@@ -187,7 +187,7 @@ export const caroKannPlays: RepertoireTree = {
                               m(
                                 'Bg4',
                                 'good',
-                                'Develop the last minor piece with tempo on the queen. If Qb3, …Qd7 or …Na5 covers b7.',
+                                'Develop the last minor piece with tempo on White’s queen. If Qb3, …Qd7 or …Na5 covers b7.',
                                 [],
                                 {
                                   goal: {
@@ -221,7 +221,7 @@ export const caroKannPlays: RepertoireTree = {
                 m(
                   'Bg4',
                   'good',
-                  'Pin the f3-knight to the queen. After 4.h3 Black happily trades …Bxf3 and plays …e6 with a solid game.',
+                  'Pin the f3-knight to White’s queen. After 4.h3 Black happily trades …Bxf3 and plays …e6 with a solid game.',
                   [
                     m(
                       'Ne5',
