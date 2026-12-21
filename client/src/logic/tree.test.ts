@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FIXTURE } from './fixtures';
-import { formatMove, listLines, resolvePath } from './tree';
+import { FIXTURE, NESTED } from './fixtures';
+import { formatMove, lineView, listLines, resolvePath } from './tree';
 
 describe('listLines', () => {
   it('lists every root-to-leaf line, main line first, named after its branch', () => {
@@ -64,5 +64,87 @@ describe('formatMove', () => {
     expect(formatMove(0, 'e4')).toBe('1.e4');
     expect(formatMove(1, 'e5')).toBe('1…e5');
     expect(formatMove(4, 'Bc4')).toBe('3.Bc4');
+  });
+});
+
+/** Compact row: [number, white san (or null), black san (or null)]. */
+const rowSans = (rows: ReturnType<typeof lineView>['rows']) =>
+  rows.map((r) => [r.number, r.white?.san ?? null, r.black?.san ?? null]);
+
+describe('lineView', () => {
+  it('shows the main line from move 1 with no parent line and nothing shared', () => {
+    const view = lineView(FIXTURE, 'main-line', []);
+    expect(rowSans(view.rows)).toEqual([
+      [1, 'e4', 'e5'],
+      [2, 'Nf3', 'Nc6'],
+      [3, 'Bc4', null],
+    ]);
+    expect(view.parent).toBeNull();
+    expect(view.splitPly).toBeNull();
+    expect(view.rows.flatMap((r) => [r.white, r.black]).some((c) => c?.shared)).toBe(false);
+  });
+
+  it('names the main line as the parent of a first-level branch and greys the moves before the split', () => {
+    const view = lineView(FIXTURE, 'philidor', []);
+    expect(view.parent).toEqual({ id: 'main-line', name: 'Main line' });
+    expect(view.splitPly).toBe(3);
+    const cells = view.rows.flatMap((r) => [r.white, r.black]).filter((c) => c !== undefined);
+    expect(cells.map((c) => [c.san, c.shared])).toEqual([
+      ['e4', true],
+      ['e5', true],
+      ['Nf3', true],
+      ['d6', false],
+      ['d4', false],
+    ]);
+  });
+
+  it('starts a new row with an empty white cell when the line splits on a black move', () => {
+    const view = lineView(FIXTURE, 'sicilian', []);
+    expect(view.splitPly).toBe(1);
+    expect(rowSans(view.rows)).toEqual([
+      [1, 'e4', null],
+      [1, null, 'c5'],
+      [2, 'Nf3', null],
+    ]);
+    expect(view.splitRow).toBe(1);
+  });
+
+  it('names the intermediate line as the parent of a branch of a branch', () => {
+    const view = lineView(NESTED, 'classical', []);
+    expect(view.parent).toEqual({ id: 'bishop', name: 'Bishop' });
+    expect(view.splitPly).toBe(3);
+    expect(rowSans(view.rows)).toEqual([
+      [1, 'e4', 'e5'],
+      [2, 'Bc4', null],
+      [2, null, 'Bc5'],
+    ]);
+  });
+
+  it('keeps a white split move on its own row under the marker', () => {
+    const view = lineView(NESTED, 'bishop', []);
+    expect(view.parent).toEqual({ id: 'main-line', name: 'Main line' });
+    expect(view.splitPly).toBe(2);
+    expect(rowSans(view.rows)).toEqual([
+      [1, 'e4', 'e5'],
+      [2, 'Bc4', 'Nf6'],
+    ]);
+    expect(view.splitRow).toBe(1);
+  });
+
+  it('flags exactly the cell at the current path', () => {
+    const cells = (path: number[]) =>
+      lineView(FIXTURE, 'damiano', path)
+        .rows.flatMap((r) => [r.white, r.black])
+        .filter((c) => c?.current)
+        .map((c) => [c!.san, c!.path]);
+    expect(cells([0, 0, 0, 2])).toEqual([['f6', [0, 0, 0, 2]]]);
+    expect(cells([])).toEqual([]);
+    expect(cells([0, 0, 0, 1])).toEqual([]);
+  });
+
+  it('flags a trap when the line has a mistake or punishing move', () => {
+    expect(lineView(FIXTURE, 'damiano', []).hasTrap).toBe(true);
+    expect(lineView(FIXTURE, 'philidor', []).hasTrap).toBe(false);
+    expect(lineView(FIXTURE, 'main-line', []).hasTrap).toBe(false);
   });
 });
