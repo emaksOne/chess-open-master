@@ -1,7 +1,8 @@
 /**
  * Shared board store. Tabs push position + tree annotation in (`setPosition`),
  * the chat pushes assistant annotations in and reads fen/moveHistory out.
- * A tab that accepts moves registers a drop handler with `usePieceDropHandler`.
+ * A tab that accepts moves registers a drop handler with `usePieceDropHandler`;
+ * that also turns on click-to-move, whose selection lives here too.
  */
 import {
   createContext,
@@ -13,6 +14,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { Annotation, Square } from '../logic/annotations';
+import type { Selection } from '../logic/moveSelection';
 import { boardReducer, initialBoardState, type BoardState } from './boardState';
 
 /** Return true to accept the move, false to snap the piece back. */
@@ -24,6 +26,8 @@ type BoardApi = {
   setAssistantAnnotation: (annotation: Annotation) => void;
   clearAssistantAnnotation: () => void;
   reset: () => void;
+  /** Internal: used by <Board> for click-to-move. */
+  setSelection: (selection: Selection | null) => void;
   /** Internal: used by <Board>. */
   dropHandlerRef: { current: PieceDropHandler | null };
 };
@@ -42,6 +46,7 @@ export function BoardProvider({ children }: { children: ReactNode }) {
       setAssistantAnnotation: (annotation) => dispatch({ type: 'setAssistantAnnotation', annotation }),
       clearAssistantAnnotation: () => dispatch({ type: 'clearAssistantAnnotation' }),
       reset: () => dispatch({ type: 'reset' }),
+      setSelection: (selection) => dispatch({ type: 'setSelection', selection }),
       dropHandlerRef,
     }),
     [state],
