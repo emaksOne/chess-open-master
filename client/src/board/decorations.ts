@@ -1,11 +1,14 @@
 /**
- * Maps the two annotation layers (tree, assistant) onto react-chessboard props.
+ * Maps the two annotation layers (tree, assistant) and the click-to-move
+ * selection onto react-chessboard props.
  * Assistant drawings are semi-transparent and outlined so they read differently
- * from the tree's own arrows/highlights.
+ * from the tree's own arrows/highlights. Selection marks are background images,
+ * so they sit on top of a highlight's background colour instead of replacing it.
  */
 import type { CSSProperties } from 'react';
 import type { Arrow } from 'react-chessboard';
 import type { Annotation, AnnotationColour } from '../logic/annotations';
+import type { Selection } from '../logic/moveSelection';
 
 const TREE_COLOURS: Record<AnnotationColour, string> = {
   green: 'rgb(21, 128, 61)',
@@ -25,12 +28,20 @@ const ASSISTANT_COLOURS: Record<AnnotationColour, string> = {
   blue: 'rgba(59, 130, 246, 0.55)',
 };
 
+const SELECTED_TINT = 'linear-gradient(rgba(255, 235, 59, 0.5), rgba(255, 235, 59, 0.5))';
+const TARGET_DOT = 'radial-gradient(circle, rgba(20, 30, 20, 0.3) 22%, transparent 24%)';
+const CAPTURE_RING = 'radial-gradient(circle, transparent 78%, rgba(20, 30, 20, 0.3) 80%)';
+
 export type BoardDecorations = {
   arrows: Arrow[];
   squareStyles: Record<string, CSSProperties>;
 };
 
-export function toBoardDecorations(tree: Annotation, assistant: Annotation): BoardDecorations {
+export function toBoardDecorations(
+  tree: Annotation,
+  assistant: Annotation,
+  selection: Selection | null = null,
+): BoardDecorations {
   const arrows: Arrow[] = [
     ...(tree.arrows ?? []).map((a) => ({
       startSquare: a.from,
@@ -53,6 +64,14 @@ export function toBoardDecorations(tree: Annotation, assistant: Annotation): Boa
       ...squareStyles[h.square],
       boxShadow: `inset 0 0 0 4px ${ASSISTANT_COLOURS[h.color]}`,
     };
+  }
+
+  if (selection) {
+    const mark = (square: string, backgroundImage: string) => {
+      squareStyles[square] = { ...squareStyles[square], backgroundImage };
+    };
+    mark(selection.square, SELECTED_TINT);
+    for (const t of selection.targets) mark(t.square, t.capture ? CAPTURE_RING : TARGET_DOT);
   }
 
   return { arrows, squareStyles };

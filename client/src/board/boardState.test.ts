@@ -8,6 +8,7 @@ describe('board state', () => {
       moveHistory: [],
       treeAnnotation: {},
       assistantAnnotation: {},
+      selection: null,
     });
   });
 
@@ -23,5 +24,19 @@ describe('board state', () => {
     });
     expect(moved.assistantAnnotation).toEqual({});
     expect(moved.moveHistory).toEqual(['e4']);
+  });
+
+  it('a new position clears the click-to-move selection', () => {
+    const selected = boardReducer(initialBoardState, {
+      type: 'setSelection',
+      selection: { square: 'g1', targets: [{ square: 'f3', capture: false }] },
+    });
+    expect(selected.selection?.square).toBe('g1');
+    const moved = boardReducer(selected, {
+      type: 'setPosition',
+      fen: 'rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1',
+      moveHistory: ['Nf3'],
+    });
+    expect(moved.selection).toBeNull();
   });
 });
