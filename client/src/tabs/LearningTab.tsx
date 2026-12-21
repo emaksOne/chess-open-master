@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Board } from '../board/Board';
 import { useBoard } from '../board/BoardProvider';
 import { createNavigator, type LearningNavigator } from '../logic/navigator';
-import { listLines } from '../logic/tree';
 import { getTree } from '../logic/trees';
 import { GOAL_TEXT, LABEL_TEXT } from './labels';
 import { PlyMove, RichText } from '../notation/Notation';
-import { MoveTree } from './MoveTree';
+import { LineList } from './LineList';
 import type { TabProps } from './types';
 
 function isTyping(target: EventTarget | null): boolean {
@@ -16,7 +15,6 @@ function isTyping(target: EventTarget | null): boolean {
 /** Learning tab: step through the repertoire tree with explanations and annotations. */
 export function LearningTab({ opening, role, colour, lineId }: TabProps) {
   const tree = getTree(opening, role);
-  const lines = useMemo(() => listLines(tree), [tree]);
   const [nav, setNav] = useState<LearningNavigator>(() => createNavigator(tree, { lineId }));
   // Branch picked in the chooser (↑/↓); null = the navigator's default.
   const [choice, setChoice] = useState<number | null>(null);
@@ -126,17 +124,13 @@ export function LearningTab({ opening, role, colour, lineId }: TabProps) {
       </div>
 
       <aside className="tab-side learning-side">
-        <label className="line-select">
-          Line{' '}
-          <select value={nav.lineId} onChange={(e) => go((n) => n.jumpToLine(e.target.value))}>
-            {lines.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <MoveTree tree={tree} current={nav.path} trail={nav.trail} onSelect={(p) => go((n) => n.jumpTo(p))} />
+        <LineList
+          tree={tree}
+          lineId={nav.lineId}
+          current={nav.path}
+          onSelectLine={(id) => go((n) => n.jumpToLine(id))}
+          onSelectMove={(p) => go((n) => n.jumpTo(p))}
+        />
       </aside>
     </div>
   );

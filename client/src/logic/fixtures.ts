@@ -89,3 +89,19 @@ export const DRILL_BLACK: RepertoireTree = {
     }),
   ],
 };
+
+/**
+ * Nested branches: 1.e4 e5 2.Nf3 Nc6 (main) | (2.Bc4 "Bishop" 2...Nf6) | (2.Bc4 2...Bc5 "Classical" — branch of Bishop)
+ */
+export const NESTED: RepertoireTree = {
+  opening: 'italian',
+  role: 'plays',
+  root: [
+    n('e4', [
+      n('e5', [
+        n('Nf3', [n('Nc6')]),
+        n('Bc4', [n('Nf6'), n('Bc5', [], { lineName: 'Classical' })], { lineName: 'Bishop' }),
+      ]),
+    ]),
+  ],
+};

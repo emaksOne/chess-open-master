@@ -159,3 +159,70 @@ export function formatMove(ply: number, san: string): string {
   const number = Math.floor(ply / 2) + 1;
   return ply % 2 === 0 ? `${number}.${san}` : `${number}…${san}`;
 }
+
+/** One move in a line's table. */
+export type LineCell = {
+  san: string;
+  label: Label;
+  path: number[];
+  /** Played before the line splits from its parent line. */
+  shared: boolean;
+  /** The navigator's current node. */
+  current: boolean;
+};
+
+/** A table row: move number with White's and Black's move (either may be empty). */
+export type LineRow = { number: number; white?: LineCell; black?: LineCell };
+
+/** A Line laid out as a move table from move 1. */
+export type LineView = {
+  rows: LineRow[];
+  /** Ply index of the line's first own move; `null` for the main line. */
+  splitPly: number | null;
+  /** Index of the row the "branches from" marker sits above; `null` for the main line. */
+  splitRow: number | null;
+  /** The line this one branches from; `null` for the main line. */
+  parent: { id: string; name: string } | null;
+  /** Some move on the line is a mistake or its punishment. */
+  hasTrap: boolean;
+};
+
+/** The table view of a Line, marking moves shared with its parent line and the node at `currentPath`. */
+export function lineView(tree: RepertoireTree, lineId: string, currentPath: NodePath): LineView {
+  const lines = listLines(tree);
+  const line = lines.find((l) => l.id === lineId) ?? findLine(tree, lineId);
+  // The deepest ply where the line leaves the main continuation.
+  let splitPly: number | null = null;
+  for (const [ply, i] of line.path.entries()) if (i !== 0) splitPly = ply;
+  let parent: LineView['parent'] = null;
+  if (splitPly !== null) {
+    const parentLeaf = [...line.path.slice(0, splitPly), 0];
+    while (childrenAt(tree, parentLeaf).length > 0) parentLeaf.push(0);
+    const found = lines.find((l) => l.path.length === parentLeaf.length && l.path.every((v, i) => v === parentLeaf[i]));
+    if (found) parent = { id: found.id, name: found.name };
+  }
+
+  const rows: LineRow[] = [];
+  let splitRow: number | null = null;
+  let hasTrap = false;
+  line.path.forEach((_, ply) => {
+    const path = line.path.slice(0, ply + 1);
+    const node = nodeAt(tree, path)!;
+    const cell: LineCell = {
+      san: node.san,
+      label: node.label,
+      path,
+      shared: splitPly !== null && ply < splitPly,
+      current: path.length === currentPath.length && path.every((v, i) => v === currentPath[i]),
+    };
+    if (node.label === 'mistake' || node.label === 'punish') hasTrap = true;
+    const number = Math.floor(ply / 2) + 1;
+    if (ply === splitPly) {
+      // The split marker sits above the line's first own move, on a row of its own.
+      rows.push(ply % 2 === 0 ? { number, white: cell } : { number, black: cell });
+      splitRow = rows.length - 1;
+    } else if (ply % 2 === 0) rows.push({ number, white: cell });
+    else rows[rows.length - 1].black = cell;
+  });
+  return { rows, splitPly, splitRow, parent, hasTrap };
+}
