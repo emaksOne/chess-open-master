@@ -1,5 +1,6 @@
-import { Fragment } from 'react';
-import { lineView, listLines, type LineCell, type RepertoireTree } from '../logic/tree';
+import { Fragment, useMemo } from 'react';
+import { movePrefix } from '../logic/notation';
+import { lineHasTrap, lineView, listLines, type LineCell, type RepertoireTree } from '../logic/tree';
 import { PlyMove, RichText } from '../notation/Notation';
 import { GOAL_TEXT } from './labels';
 
@@ -14,7 +15,13 @@ type Props = {
 
 /** One card per Line in tree order; the current line's card is open with its move table. */
 export function LineList({ tree, lineId, current, onSelectLine, onSelectMove }: Props) {
-  const lines = listLines(tree);
+  const lines = useMemo(() => listLines(tree), [tree]);
+  // Closed cards only need the trap badge; only the open card builds its move table.
+  const traps = useMemo(() => new Map(lines.map((l) => [l.id, lineHasTrap(tree, l.path)])), [tree, lines]);
+  const openView = useMemo(
+    () => (lines.some((l) => l.id === lineId) ? lineView(tree, lineId, current) : null),
+    [tree, lines, lineId, current],
+  );
 
   const cell = (c: LineCell | undefined) => {
     if (!c) return <td className="line-cell empty" />;
@@ -39,37 +46,37 @@ export function LineList({ tree, lineId, current, onSelectLine, onSelectMove }: 
     <div className="line-list">
       {lines.map((line) => {
         const open = line.id === lineId;
-        const view = lineView(tree, line.id, open ? current : []);
         return (
           <section key={line.id} className={`line-card${open ? ' open' : ''}`}>
             <button
               type="button"
               className="line-card-header"
               aria-expanded={open}
-              onClick={() => onSelectLine(line.id)}
+              // Only a closed card jumps; the open one is already the current line.
+              onClick={open ? undefined : () => onSelectLine(line.id)}
             >
               <span className="line-card-name">
                 <RichText text={line.name} />
               </span>
-              {view.hasTrap && <span className="trap-badge">trap</span>}
+              {traps.get(line.id) && <span className="trap-badge">trap</span>}
               {line.goal && (
                 <span className="line-card-goal">
                   <strong>{GOAL_TEXT[line.goal.kind]}</strong> · <RichText text={line.goal.summary} />
                 </span>
               )}
             </button>
-            {open && (
+            {open && openView && (
               <table className="line-table">
                 <tbody>
-                  {view.rows.map((row, i) => (
+                  {openView.rows.map((row, i) => (
                     <Fragment key={i}>
-                      {i === view.splitRow && view.parent && (
+                      {i === openView.splitRow && openView.parent && (
                         <tr className="line-split">
-                          <td colSpan={3}>↳ branches from <RichText text={view.parent.name} /></td>
+                          <td colSpan={3}>↳ branches from <RichText text={openView.parent.name} /></td>
                         </tr>
                       )}
                       <tr>
-                        <td className="line-number">{row.white ? `${row.number}.` : `${row.number}…`}</td>
+                        <td className="line-number">{movePrefix(row.number, row.white ? 'white' : 'black')}</td>
                         {cell(row.white)}
                         {cell(row.black)}
                       </tr>

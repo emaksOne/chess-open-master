@@ -2,15 +2,15 @@
  * Notation: splits moves and free text into the parts the UI draws as
  * [number][piece icon][SAN]. Pure, no React.
  */
+import type { Colour } from './openings';
 
-export type Side = 'white' | 'black';
 /** The moving piece, as its SAN letter (pawn = 'P'). */
 export type Piece = 'K' | 'Q' | 'R' | 'B' | 'N' | 'P';
 
 export type MoveParts = {
   /** Move-number prefix ("2.", "4…", "…"), or null when none is shown. */
   prefix: string | null;
-  side: Side;
+  side: Colour;
   piece: Piece;
   /** The SAN, unchanged (suffixes like +, #, ?, ! included). */
   san: string;
@@ -21,9 +21,26 @@ export type MoveParts = {
  * move shown without its number (e.g. Black's reply in the same row).
  */
 export function describeMove(ply: number, san: string, { numbered = true }: { numbered?: boolean } = {}): MoveParts {
-  const number = Math.floor(ply / 2) + 1;
-  const side: Side = ply % 2 === 0 ? 'white' : 'black';
-  const prefix = numbered ? (side === 'white' ? `${number}.` : `${number}…`) : null;
+  const side = sideOf(ply);
+  return moveParts(numbered ? movePrefix(moveNumber(ply), side) : null, side, san);
+}
+
+/** The move number of a 0-based ply (plies 0 and 1 are move 1). */
+export function moveNumber(ply: number): number {
+  return Math.floor(ply / 2) + 1;
+}
+
+/** The side that plays a 0-based ply. */
+export function sideOf(ply: number): Colour {
+  return ply % 2 === 0 ? 'white' : 'black';
+}
+
+/** "2." for White, "4…" for Black; an empty number gives a bare "…". */
+export function movePrefix(number: number | string, side: Colour): string {
+  return side === 'white' ? `${number}.` : `${number}…`;
+}
+
+function moveParts(prefix: string | null, side: Colour, san: string): MoveParts {
   return { prefix, side, piece: pieceOf(san), san };
 }
 
@@ -55,22 +72,24 @@ export function tokenizeText(text: string): TextSegment[] {
   let pairedWith: { number: string; end: number } | null = null;
   for (const m of text.matchAll(MOVE)) {
     const [whole, number, separator, san] = m;
-    const pairs: boolean = pairedWith !== null && /^\s+$/.test(text.slice(pairedWith.end, m.index));
+    // The number of the white move this one directly follows (only whitespace between), if any.
+    const pairedNumber =
+      pairedWith !== null && /^\s+$/.test(text.slice(pairedWith.end, m.index)) ? pairedWith.number : null;
     let move: MoveParts | null = null;
     if (number !== undefined && separator === '.') {
-      move = { prefix: `${number}.`, side: 'white', piece: pieceOf(san), san };
+      move = moveParts(movePrefix(number, 'white'), 'white', san);
     } else if (number !== undefined && separator !== undefined) {
-      move = { prefix: `${number}…`, side: 'black', piece: pieceOf(san), san };
+      move = moveParts(movePrefix(number, 'black'), 'black', san);
     } else if (number === undefined && separator === '…') {
-      move = { prefix: `${pairs ? pairedWith!.number : ''}…`, side: 'black', piece: pieceOf(san), san };
-    } else if (number === undefined && separator === undefined && pairs) {
-      move = { prefix: null, side: 'black', piece: pieceOf(san), san };
+      move = moveParts(movePrefix(pairedNumber ?? '', 'black'), 'black', san);
+    } else if (number === undefined && separator === undefined && pairedNumber !== null) {
+      move = moveParts(null, 'black', san);
     }
     if (!move) continue;
     if (m.index > last) out.push({ kind: 'text', text: text.slice(last, m.index) });
     out.push({ kind: 'move', move });
     last = m.index + whole.length;
-    pairedWith = move.side === 'white' ? { number, end: last } : null;
+    pairedWith = number !== undefined && move.side === 'white' ? { number, end: last } : null;
   }
   if (last < text.length) out.push({ kind: 'text', text: text.slice(last) });
   return out;

@@ -149,7 +149,10 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
   const dropRef = useRef(handleDrop);
   dropRef.current = handleDrop;
   const stableDrop = useCallback<PieceDropHandler>((m) => dropRef.current(m), []);
-  usePieceDropHandler(stableDrop);
+  // The board takes moves only on the user's turn: not while the opening moves or the
+  // computer's reply animate, and not once the drill has ended.
+  const yourTurn = session !== null && !session.finished && !pending;
+  usePieceDropHandler(yourTurn ? stableDrop : null);
 
   const onShowMove = () => {
     if (!session) return;
@@ -164,7 +167,6 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
   };
 
   const latest = played[played.length - 1];
-  const yourTurn = session && !session.finished && !pending;
 
   return (
     <div className="tab-layout">

@@ -7,6 +7,7 @@
  */
 import { Chess } from 'chess.js';
 import type { Annotation } from './annotations';
+import { moveNumber, movePrefix, sideOf } from './notation';
 import { selectionKey, type OpeningId, type Role } from './openings';
 
 export type Label = 'good' | 'alternative' | 'mistake' | 'punish' | 'neutral';
@@ -156,8 +157,24 @@ export function resolvePath(tree: RepertoireTree, path: NodePath): ResolvedPosit
 
 /** "1.e4" for White's moves, "1…e5" for Black's. `ply` is 0-based from the start position. */
 export function formatMove(ply: number, san: string): string {
-  const number = Math.floor(ply / 2) + 1;
-  return ply % 2 === 0 ? `${number}.${san}` : `${number}…${san}`;
+  return `${movePrefix(moveNumber(ply), sideOf(ply))}${san}`;
+}
+
+/** True when both paths address the same node. */
+export function samePath(a: NodePath, b: NodePath): boolean {
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+/** Some move on the line to `path` is a mistake or its punishment. */
+export function lineHasTrap(tree: RepertoireTree, path: NodePath): boolean {
+  let nodes = tree.root;
+  for (const i of path) {
+    const node = nodes[i];
+    if (!node) return false;
+    if (node.label === 'mistake' || node.label === 'punish') return true;
+    nodes = node.children;
+  }
+  return false;
 }
 
 /** One move in a line's table. */
@@ -198,13 +215,12 @@ export function lineView(tree: RepertoireTree, lineId: string, currentPath: Node
   if (splitPly !== null) {
     const parentLeaf = [...line.path.slice(0, splitPly), 0];
     while (childrenAt(tree, parentLeaf).length > 0) parentLeaf.push(0);
-    const found = lines.find((l) => l.path.length === parentLeaf.length && l.path.every((v, i) => v === parentLeaf[i]));
+    const found = lines.find((l) => samePath(l.path, parentLeaf));
     if (found) parent = { id: found.id, name: found.name };
   }
 
   const rows: LineRow[] = [];
   let splitRow: number | null = null;
-  let hasTrap = false;
   line.path.forEach((_, ply) => {
     const path = line.path.slice(0, ply + 1);
     const node = nodeAt(tree, path)!;
@@ -213,16 +229,16 @@ export function lineView(tree: RepertoireTree, lineId: string, currentPath: Node
       label: node.label,
       path,
       shared: splitPly !== null && ply < splitPly,
-      current: path.length === currentPath.length && path.every((v, i) => v === currentPath[i]),
+      current: samePath(path, currentPath),
     };
-    if (node.label === 'mistake' || node.label === 'punish') hasTrap = true;
-    const number = Math.floor(ply / 2) + 1;
+    const number = moveNumber(ply);
+    const white = sideOf(ply) === 'white';
     if (ply === splitPly) {
       // The split marker sits above the line's first own move, on a row of its own.
-      rows.push(ply % 2 === 0 ? { number, white: cell } : { number, black: cell });
+      rows.push(white ? { number, white: cell } : { number, black: cell });
       splitRow = rows.length - 1;
-    } else if (ply % 2 === 0) rows.push({ number, white: cell });
+    } else if (white) rows.push({ number, white: cell });
     else rows[rows.length - 1].black = cell;
   });
-  return { rows, splitPly, splitRow, parent, hasTrap };
+  return { rows, splitPly, splitRow, parent, hasTrap: lineHasTrap(tree, line.path) };
 }

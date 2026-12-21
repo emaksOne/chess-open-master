@@ -4,7 +4,8 @@
  * white pieces are outlined so they read on light backgrounds).
  */
 import { defaultPieces } from 'react-chessboard';
-import { describeMove, tokenizeText, type MoveParts, type Piece, type Side } from '../logic/notation';
+import { describeMove, tokenizeText, type MoveParts, type Piece } from '../logic/notation';
+import type { Colour } from '../logic/openings';
 import type { Label } from '../logic/tree';
 
 const PIECE_NAMES: Record<Piece, string> = {
@@ -17,7 +18,7 @@ const PIECE_NAMES: Record<Piece, string> = {
 };
 
 /** A text-sized icon of a piece in its colour. */
-export function PieceIcon({ side, piece }: { side: Side; piece: Piece }) {
+export function PieceIcon({ side, piece }: { side: Colour; piece: Piece }) {
   const render = defaultPieces[`${side === 'white' ? 'w' : 'b'}${piece}`];
   return (
     <span className="piece-icon" role="img" aria-label={`${side} ${PIECE_NAMES[piece]}`}>
