@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Board } from '../board/Board';
 import { useBoard } from '../board/BoardProvider';
 import { createNavigator, type LearningNavigator } from '../logic/navigator';
-import { formatMove, listLines } from '../logic/tree';
+import { listLines } from '../logic/tree';
 import { getTree } from '../logic/trees';
 import { GOAL_TEXT, LABEL_TEXT } from './labels';
+import { PlyMove, RichText } from '../notation/Notation';
 import { MoveTree } from './MoveTree';
 import type { TabProps } from './types';
 
@@ -92,8 +93,13 @@ export function LearningTab({ opening, role, colour, lineId }: TabProps) {
                 className={`branch label-${b.label}${b.index === selected ? ' selected' : ''}`}
                 onClick={() => go((n) => n.next(b.index))}
               >
-                {formatMove(nav.path.length, b.san)}
-                {b.lineName && <span className="branch-name"> — {b.lineName}</span>}
+                <PlyMove ply={nav.path.length} san={b.san} label={b.label} />
+                {b.lineName && (
+                  <span className="branch-name">
+                    {' — '}
+                    <RichText text={b.lineName} />
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -102,16 +108,18 @@ export function LearningTab({ opening, role, colour, lineId }: TabProps) {
         <section className="explanation">
           {position.node && (
             <h3 className={`label-${position.label}`}>
-              {formatMove(ply, position.node.san)}
+              <PlyMove ply={ply} san={position.node.san} label={position.label} />
               {position.label && LABEL_TEXT[position.label] && (
                 <span className="label-text"> · {LABEL_TEXT[position.label]}</span>
               )}
             </h3>
           )}
-          <p>{position.explanation}</p>
+          <p>
+            <RichText text={position.explanation} />
+          </p>
           {atLeaf && position.goal && (
             <div className="goal">
-              <strong>Goal reached: {GOAL_TEXT[position.goal.kind]}.</strong> {position.goal.summary}
+              <strong>Goal reached: {GOAL_TEXT[position.goal.kind]}.</strong> <RichText text={position.goal.summary} />
             </div>
           )}
         </section>

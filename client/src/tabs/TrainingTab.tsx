@@ -11,8 +11,9 @@ import {
   type PlayedMove,
 } from '../logic/drill';
 import { createStatsStore, type StatsStore } from '../logic/statsStore';
-import { formatMove, type Goal } from '../logic/tree';
+import type { Goal } from '../logic/tree';
 import { getTree } from '../logic/trees';
+import { PlyMove, RichText } from '../notation/Notation';
 import { GOAL_TEXT, LABEL_TEXT } from './labels';
 import type { TabProps } from './types';
 
@@ -36,7 +37,7 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
   const [played, setPlayed] = useState<PlayedMove[]>([]);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [hint, setHint] = useState<{ level: number; square?: Square }>({ level: 0 });
-  const [revealed, setRevealed] = useState<{ san: string; from: Square; to: Square } | null>(null);
+  const [revealed, setRevealed] = useState<{ ply: number; san: string; from: Square; to: Square } | null>(null);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
 
@@ -153,7 +154,7 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
   const onShowMove = () => {
     if (!session) return;
     const move = revealMove(session);
-    setRevealed(move);
+    setRevealed({ ...move, ply: session.moveHistory.length });
     const last = played[played.length - 1];
     setPositionRef.current(
       session.fen,
@@ -174,9 +175,14 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
           <section className="result-card">
             <h3>
               {result.goal ? GOAL_TEXT[result.goal.kind] : 'Line complete'}
-              <span className="result-line"> · {result.lineName}</span>
+              <span className="result-line">
+                {' · '}
+                <RichText text={result.lineName} />
+              </span>
             </h3>
-            <p>{result.summary}</p>
+            <p>
+              <RichText text={result.summary} />
+            </p>
             <p className={result.mistakes === 0 ? 'result-clean' : 'result-mistakes'}>
               {result.mistakes === 0
                 ? 'Clean run — no mistakes.'
@@ -208,19 +214,29 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
                 Show move
               </button>
             )}
-            {revealed && <span className="revealed">The move is {revealed.san}.</span>}
+            {revealed && (
+              <span className="revealed">
+                The move is <PlyMove ply={revealed.ply} san={revealed.san} />.
+              </span>
+            )}
           </div>
         )}
 
-        {feedback && <div className={`drill-feedback ${feedback.kind}`}>✗ {feedback.text}</div>}
+        {feedback && (
+          <div className={`drill-feedback ${feedback.kind}`}>
+            ✗ <RichText text={feedback.text} />
+          </div>
+        )}
 
         {latest && (
           <section className="explanation">
             <h3 className={`label-${latest.label}`}>
-              {formatMove(latest.moveHistory.length - 1, latest.san)}
+              <PlyMove ply={latest.moveHistory.length - 1} san={latest.san} label={latest.label} />
               {LABEL_TEXT[latest.label] && <span className="label-text"> · {LABEL_TEXT[latest.label]}</span>}
             </h3>
-            <p>{latest.explanation}</p>
+            <p>
+              <RichText text={latest.explanation} />
+            </p>
           </section>
         )}
       </div>
@@ -245,14 +261,20 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
         </label>
         {session && (
           <p className="drill-line">
-            Drilling: <strong>{session.line.name}</strong>
+            Drilling:{' '}
+            <strong>
+              <RichText text={session.line.name} />
+            </strong>
             {session.mistakes > 0 && <span className="result-mistakes"> · mistakes: {session.mistakes}</span>}
           </p>
         )}
         <ol className="drill-moves">
           {played.map((m, i) => (
             <li key={i} className={`label-${m.label}`}>
-              <strong>{formatMove(i, m.san)}</strong> {m.explanation}
+              <strong>
+                <PlyMove ply={i} san={m.san} label={m.label} />
+              </strong>{' '}
+              <RichText text={m.explanation} />
             </li>
           ))}
         </ol>
