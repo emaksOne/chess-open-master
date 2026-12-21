@@ -37,4 +37,24 @@ describe('board state', () => {
     });
     expect(moved.selection).toBeNull();
   });
+
+  it('keeps a hover hint apart from the tree and assistant drawings', () => {
+    const hint = { highlights: ['f1' as const], arrows: [{ from: 'f1' as const, to: 'a6' as const, kind: 'line' as const }] };
+    const drawn = boardReducer(initialBoardState, {
+      type: 'setAssistantAnnotation',
+      annotation: { arrows: [{ from: 'e2', to: 'e4', color: 'green' }] },
+    });
+    const hovered = boardReducer(drawn, { type: 'setHoverHint', hint });
+    expect(hovered.hoverHint).toEqual(hint);
+    expect(hovered.assistantAnnotation).toEqual(drawn.assistantAnnotation);
+    const cleared = boardReducer(hovered, { type: 'clearHoverHint' });
+    expect(cleared.hoverHint).toBeNull();
+    expect(cleared.assistantAnnotation).toEqual(drawn.assistantAnnotation);
+  });
+
+  it('a new position or a reset clears the hover hint', () => {
+    const hovered = boardReducer(initialBoardState, { type: 'setHoverHint', hint: { highlights: ['d1'], arrows: [] } });
+    expect(boardReducer(hovered, { type: 'setPosition', fen: START_FEN, moveHistory: [] }).hoverHint).toBeNull();
+    expect(boardReducer(hovered, { type: 'reset' }).hoverHint).toBeNull();
+  });
 });

@@ -165,6 +165,14 @@ body { margin: 0; }
 
 /* Notation: [number][piece icon][SAN] */
 .notation-move, .notation-piece { white-space: nowrap; }
+/* Text that shows a hint on the board when hovered or focused (ticket 017). */
+.hint-target {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+  border-radius: 3px;
+}
+.hint-target:hover, .hint-target:focus-visible { background: rgba(250, 204, 21, 0.3); outline: none; }
 .piece-icon {
   display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 1px;
 }

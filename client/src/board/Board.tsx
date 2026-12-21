@@ -26,7 +26,12 @@ const DARK = { backgroundColor: '#769656' };
  */
 export function Board({ orientation }: { orientation: Colour }) {
   const { state, dropHandlerRef, setSelection } = useBoard();
-  const { arrows, squareStyles } = toBoardDecorations(state.treeAnnotation, state.assistantAnnotation, state.selection);
+  const { arrows, squareStyles } = toBoardDecorations(
+    state.treeAnnotation,
+    state.assistantAnnotation,
+    state.selection,
+    state.hoverHint,
+  );
   // Read at event time: the tab may register or drop its handler without re-rendering the board.
   const turn = (): Turn => ({ fen: state.fen, userColour: orientation, inputAllowed: dropHandlerRef.current !== null });
 

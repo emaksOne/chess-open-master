@@ -119,7 +119,7 @@ export function LearningTab({ opening, role, colour, lineId }: TabProps) {
             </h3>
           )}
           <p>
-            <RichText text={position.explanation} context={context} />
+            <RichText text={position.explanation} context={context} interactive />
           </p>
           {atLeaf && position.goal && (
             <div className="goal">

@@ -1,13 +1,16 @@
 /**
- * Maps the two annotation layers (tree, assistant) and the click-to-move
- * selection onto react-chessboard props.
+ * Maps the two annotation layers (tree, assistant), the click-to-move
+ * selection and the hover hint onto react-chessboard props.
  * Assistant drawings are semi-transparent and outlined so they read differently
  * from the tree's own arrows/highlights. Selection marks are background images,
  * so they sit on top of a highlight's background colour instead of replacing it.
+ * The hover hint is drawn last, on top of everything: a yellow tint on the
+ * hovered piece, orange arrows for its lines and attacks, red for its attackers.
  */
 import type { CSSProperties } from 'react';
 import type { Arrow } from 'react-chessboard';
 import type { Annotation, AnnotationColour } from '../logic/annotations';
+import type { HintArrowKind, HoverHint } from '../logic/hoverHints';
 import type { Selection } from '../logic/moveSelection';
 
 const TREE_COLOURS: Record<AnnotationColour, string> = {
@@ -28,6 +31,14 @@ const ASSISTANT_COLOURS: Record<AnnotationColour, string> = {
   blue: 'rgba(59, 130, 246, 0.55)',
 };
 
+const HOVER_COLOURS: Record<HintArrowKind, string> = {
+  move: 'rgba(120, 120, 120, 0.5)',
+  line: 'rgba(249, 115, 22, 0.85)',
+  attack: 'rgba(234, 88, 12, 0.9)',
+  attacker: 'rgba(220, 38, 38, 0.9)',
+};
+const HOVER_TINT = 'linear-gradient(rgba(250, 204, 21, 0.6), rgba(250, 204, 21, 0.6))';
+
 const SELECTED_TINT = 'linear-gradient(rgba(255, 235, 59, 0.5), rgba(255, 235, 59, 0.5))';
 const TARGET_DOT = 'radial-gradient(circle, rgba(20, 30, 20, 0.3) 22%, transparent 24%)';
 const CAPTURE_RING = 'radial-gradient(circle, transparent 78%, rgba(20, 30, 20, 0.3) 80%)';
@@ -41,6 +52,7 @@ export function toBoardDecorations(
   tree: Annotation,
   assistant: Annotation,
   selection: Selection | null = null,
+  hover: HoverHint | null = null,
 ): BoardDecorations {
   const arrows: Arrow[] = [
     ...(tree.arrows ?? []).map((a) => ({
@@ -72,6 +84,17 @@ export function toBoardDecorations(
     };
     mark(selection.square, SELECTED_TINT);
     for (const t of selection.targets) mark(t.square, t.capture ? CAPTURE_RING : TARGET_DOT);
+  }
+
+  if (hover) {
+    for (const a of hover.arrows) arrows.push({ startSquare: a.from, endSquare: a.to, color: HOVER_COLOURS[a.kind] });
+    for (const square of hover.highlights) {
+      const below = squareStyles[square]?.backgroundImage;
+      squareStyles[square] = {
+        ...squareStyles[square],
+        backgroundImage: typeof below === 'string' ? `${HOVER_TINT}, ${below}` : HOVER_TINT,
+      };
+    }
   }
 
   return { arrows, squareStyles };

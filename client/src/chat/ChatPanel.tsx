@@ -30,13 +30,18 @@ type Message = { role: 'user' | 'assistant'; text: string; error?: string; fen?:
 /** Elements whose text runs get move and piece icons; `code`/`pre` are not among them, so code stays as written. */
 const RICH_ELEMENTS = ['p', 'li', 'strong', 'em', 'del', 'td', 'th', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
 
-/** react-markdown components that draw moves and piece mentions in text with icons. */
+/**
+ * react-markdown components that draw moves and piece mentions in text with icons.
+ * They show hover hints while the answer's position is still on the board.
+ */
 function richComponents(context: MentionContext): Components {
   const rich =
     (Tag: ElementType) =>
     ({ node: _node, children, ...props }: { node?: unknown; children?: ReactNode; [prop: string]: unknown }) => (
       <Tag {...props}>
-        <RichChildren context={context}>{children}</RichChildren>
+        <RichChildren context={context} interactive>
+          {children}
+        </RichChildren>
       </Tag>
     );
   return Object.fromEntries(RICH_ELEMENTS.map((tag) => [tag, rich(tag)])) as Components;

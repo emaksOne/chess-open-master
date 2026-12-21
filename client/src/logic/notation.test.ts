@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   describeMove,
   mentionColour,
+  resolveMention,
   moveNumber,
   movePrefix,
   sideOf,
@@ -53,7 +54,8 @@ describe('tokenizeText', () => {
     expect(tokenizeText('Trap: 4…Ne4? loses the knight')).toEqual([
       { kind: 'text', text: 'Trap: ' },
       { kind: 'move', move: { prefix: '4…', side: 'black', piece: 'N', san: 'Ne4?' } },
-      { kind: 'text', text: ' loses the knight' },
+      { kind: 'text', text: ' loses the ' },
+      { kind: 'piece', piece: 'N', square: null, text: 'knight', owner: null },
     ]);
     expect(tokenizeText('4...Ne4?')).toEqual([
       { kind: 'move', move: { prefix: '4…', side: 'black', piece: 'N', san: 'Ne4?' } },
@@ -80,7 +82,9 @@ describe('tokenizeText', () => {
       { kind: 'move', move: { prefix: '4.', side: 'white', piece: 'P', san: 'fxe5' } },
       { kind: 'text', text: ' ' },
       { kind: 'move', move: { prefix: null, side: 'black', piece: 'N', san: 'Nxe4' } },
-      { kind: 'text', text: ' the knight is safe' },
+      { kind: 'text', text: ' the ' },
+      { kind: 'piece', piece: 'N', square: null, text: 'knight', owner: null },
+      { kind: 'text', text: ' is safe' },
     ]);
   });
 
@@ -137,7 +141,7 @@ describe('tokenizeText: piece-on-square mentions', () => {
   it.each([
     'Control the d6-square.',
     'Strike at d4/e5 first.',
-    'The pawn sits on E4 now.',
+    'A pawn sits on E4 now.',
     'A queen on the b-file and a rook on b9.',
     'Pawnstorm on g4, kingside knightmare-e4.',
   ])('finds no piece mention in: %s', (text) => {
@@ -160,6 +164,46 @@ describe('tokenizeText: piece-on-square mentions', () => {
       { kind: 'text', text: ' eyes your ' },
       { kind: 'piece', piece: 'P', square: 'e4', text: 'e4-pawn', owner: 'student' },
     ]);
+  });
+});
+
+describe('tokenizeText: bare piece words', () => {
+  const mentions = (text: string) =>
+    tokenizeText(text).flatMap((s) => (s.kind === 'piece' ? [[s.text, s.piece, s.square, s.owner]] : []));
+
+  it('reads "the <piece>" as a piece mention without a square', () => {
+    expect(tokenizeText('Develop the knight with tempo.')).toEqual([
+      { kind: 'text', text: 'Develop the ' },
+      { kind: 'piece', piece: 'N', square: null, text: 'knight', owner: null },
+      { kind: 'text', text: ' with tempo.' },
+    ]);
+  });
+
+  it('reads "your <piece>" as the student\'s piece, any case', () => {
+    expect(mentions('Your Bishop and the QUEEN')).toEqual([
+      ['Bishop', 'B', null, 'student'],
+      ['QUEEN', 'Q', null, null],
+    ]);
+  });
+
+  it('prefers a square when the text gives one', () => {
+    expect(mentions('the f1-bishop and the bishop on c4')).toEqual([
+      ['f1-bishop', 'B', 'f1', null],
+      ['bishop on c4', 'B', 'c4', null],
+    ]);
+  });
+
+  it.each([
+    'Take the centre.',
+    'It is a knight\'s tour.',
+    'Develop the knights first.',
+    'Guard the king\'s pawn.',
+    'Castle on the kingside or the queenside.',
+    'A knight and a bishop.',
+    'Knight takes.',
+    'Use the queen-side pawns.',
+  ])('finds no piece mention in: %s', (text) => {
+    expect(mentions(text)).toEqual([]);
   });
 });
 
@@ -207,5 +251,53 @@ describe('move numbering', () => {
     expect(movePrefix(2, 'white')).toBe('2.');
     expect(movePrefix(4, 'black')).toBe('4…');
     expect(movePrefix('', 'black')).toBe('…');
+  });
+});
+
+describe('resolveMention', () => {
+  const AFTER_E4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
+  const AFTER_NF3 = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2';
+  const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  const mention = (text: string) => tokenizeText(text).find((s): s is PieceMention => s.kind === 'piece')!;
+
+  it('finds the only piece of that type of the side that just moved', () => {
+    expect(resolveMention(mention('open lines for the queen'), { fen: AFTER_E4, student: 'black' })).toEqual({
+      side: 'white',
+      square: 'd1',
+    });
+  });
+
+  it('takes "your" piece from the student\'s side', () => {
+    expect(resolveMention(mention('your queen'), { fen: AFTER_E4, student: 'black' })).toEqual({
+      side: 'black',
+      square: 'd8',
+    });
+  });
+
+  it('with two such pieces, takes the one the last move moved', () => {
+    const context = { fen: AFTER_NF3, lastMove: { from: 'g1', to: 'f3' } };
+    expect(resolveMention(mention('Develop the knight'), context)).toEqual({ side: 'white', square: 'f3' });
+  });
+
+  it('after castling, takes the rook that castled', () => {
+    // 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.O-O
+    const CASTLED = 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4';
+    const context = { fen: CASTLED, lastMove: { from: 'e1', to: 'g1', san: 'O-O' } };
+    expect(resolveMention(mention('the rook'), context)).toEqual({ side: 'white', square: 'f1' });
+  });
+
+  it('cannot resolve a bare word that names several pieces the last move did not move', () => {
+    expect(resolveMention(mention('Develop the knight'), { fen: AFTER_NF3 })).toBeNull();
+    expect(resolveMention(mention('the bishop'), { fen: AFTER_NF3, lastMove: { from: 'g1', to: 'f3' } })).toBeNull();
+    expect(resolveMention(mention('the queen'), {})).toBeNull();
+  });
+
+  it('reads a bare word at the start position as the student\'s piece', () => {
+    expect(resolveMention(mention('the queen'), { fen: START, student: 'black' })).toEqual({ side: 'black', square: 'd8' });
+  });
+
+  it('gives a mention with a square its square and colour', () => {
+    expect(resolveMention(mention('the e4-pawn'), { fen: AFTER_E4 })).toEqual({ side: 'white', square: 'e4' });
+    expect(resolveMention(mention('the e5-pawn'), { fen: AFTER_E4 })).toBeNull();
   });
 });

@@ -56,7 +56,8 @@ function pieceOf(san: string): Piece {
 export type PieceMention = {
   kind: 'piece';
   piece: Piece;
-  square: string;
+  /** `null` for a bare piece word ("the knight"): `resolveMention` finds the square. */
+  square: string | null;
   text: string;
   owner: 'student' | null;
 };
@@ -83,6 +84,12 @@ const MENTION = new RegExp(
   String.raw`(?<![\w\-/])([a-h][1-8])-${PIECE_WORD}(?![\w\-])|(?<![\w\-])${PIECE_WORD}\s+on\s+([a-h][1-8])(?![\w\-/])`,
   'g',
 );
+/**
+ * A bare, singular piece word right after "the" or "your" ("the knight", "Your
+ * Queen"); not "the knights", "the king's", "the kingside" or "the queen-side".
+ * Groups: determiner, piece word.
+ */
+const BARE = new RegExp(String.raw`\b(the|your)\s+(${Object.keys(PIECE_WORDS).join('|')})(?![\w\-'’])`, 'gi');
 /** "your" right before a mention, with at most one word between ("your weak e4-pawn"). */
 const YOUR = /\byour\s+(?:[\w-]+\s+)?$/i;
 
@@ -139,12 +146,28 @@ function splitMentions(text: string, from: number, to: number): TextSegment[] {
     const [whole, square1, word1, word2, square2] = m;
     const square = square1 ?? square2;
     const word = word1 ?? word2;
-    if (m.index > last) out.push({ kind: 'text', text: part.slice(last, m.index) });
+    if (m.index > last) out.push(...splitBare(part.slice(last, m.index)));
     const owner = YOUR.test(text.slice(0, from + m.index)) ? 'student' : null;
     out.push({ kind: 'piece', piece: PIECE_WORDS[word.toLowerCase()], square, text: whole, owner });
     last = m.index + whole.length;
   }
-  if (last < part.length) out.push({ kind: 'text', text: part.slice(last) });
+  if (last < part.length) out.push(...splitBare(part.slice(last)));
+  return out;
+}
+
+/** Text and bare piece words ("the knight") in `text`. */
+function splitBare(text: string): TextSegment[] {
+  const out: TextSegment[] = [];
+  let last = 0;
+  for (const m of text.matchAll(BARE)) {
+    const [whole, determiner, word] = m;
+    const start = m.index + whole.length - word.length;
+    if (start > last) out.push({ kind: 'text', text: text.slice(last, start) });
+    const owner = determiner.toLowerCase() === 'your' ? 'student' : null;
+    out.push({ kind: 'piece', piece: PIECE_WORDS[word.toLowerCase()], square: null, text: word, owner });
+    last = start + word.length;
+  }
+  if (last < text.length) out.push({ kind: 'text', text: text.slice(last) });
   return out;
 }
 
@@ -156,6 +179,8 @@ export type MentionContext = {
   finalFen?: string;
   /** The student's colour: the owner of "your" pieces. */
   student?: Colour;
+  /** The move that led to `fen`: tells which piece a bare word ("the knight") means. */
+  lastMove?: { from: string; to: string; san?: string };
 };
 
 /**
@@ -166,13 +191,61 @@ export type MentionContext = {
  *    will fall", said before f4 is played);
  * 4. otherwise `null`: the mention is shown without an icon.
  */
-export function mentionColour(mention: PieceMention, { fen, finalFen, student }: MentionContext): Colour | null {
+export function mentionColour(mention: PieceMention, context: MentionContext): Colour | null {
+  return resolveMention(mention, context)?.side ?? null;
+}
+
+/** The colour of a piece mentioned on `square`, by the rules of `mentionColour`. */
+function squareMentionColour(mention: PieceMention, square: string, { fen, finalFen, student }: MentionContext): Colour | null {
   const colourOn = (position: string | undefined) => {
-    const found = position ? pieceAt(position, mention.square) : null;
+    const found = position ? pieceAt(position, square) : null;
     return found && found.piece === mention.piece ? found.side : null;
   };
   return colourOn(fen) ?? (mention.owner === 'student' ? student : undefined) ?? colourOn(finalFen);
 }
+
+/**
+ * The side and square of a mentioned piece, or `null` when the text does not
+ * say which piece it is. A mention with a square keeps it and takes its colour
+ * from `mentionColour`. A bare word ("the knight") is resolved in `fen`:
+ * 1. "your" means the student's piece; otherwise the side that made the last
+ *    move (the student's at the start position);
+ * 2. if that side has exactly one piece of that type, that piece;
+ * 3. else the piece the last move moved, if it is of that type (after
+ *    castling, the rook as well as the king);
+ * 4. else `null`.
+ */
+export function resolveMention(mention: PieceMention, context: MentionContext): { side: Colour; square: string } | null {
+  if (mention.square !== null) {
+    const side = squareMentionColour(mention, mention.square, context);
+    return side ? { side, square: mention.square } : null;
+  }
+  const { fen, student, lastMove } = context;
+  if (!fen) return null;
+  const [, turn, , , , fullmove] = fen.split(' ');
+  const atStart = turn === 'w' && fullmove === '1';
+  const side: Colour | undefined =
+    mention.owner === 'student' || atStart ? student : turn === 'w' ? 'black' : 'white';
+  if (!side) return null;
+  const isOurs = (square: string) => {
+    const found = pieceAt(fen, square);
+    return found !== null && found.side === side && found.piece === mention.piece;
+  };
+  const squares = ALL_SQUARES.filter(isOurs);
+  if (squares.length === 1) return { side, square: squares[0] };
+  const moved = lastMove ? [lastMove.to, ...castledRook(lastMove)] : [];
+  const square = moved.find(isOurs);
+  return square ? { side, square } : null;
+}
+
+/** The square the rook lands on when `move` is castling ("O-O" → f-file, "O-O-O" → d-file). */
+function castledRook({ to, san }: { to: string; san?: string }): string[] {
+  if (san?.startsWith('O-O-O')) return [`d${to[1]}`];
+  if (san?.startsWith('O-O')) return [`f${to[1]}`];
+  return [];
+}
+
+const ALL_SQUARES = [...'abcdefgh'].flatMap((file) => [1, 2, 3, 4, 5, 6, 7, 8].map((rank) => `${file}${rank}`));
 
 /** The piece on `square` (e.g. "e4") in a FEN, or `null` when it is empty. */
 function pieceAt(fen: string, square: string): { side: Colour; piece: Piece } | null {

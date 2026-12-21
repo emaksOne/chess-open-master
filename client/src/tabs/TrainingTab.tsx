@@ -235,7 +235,7 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
 
         {feedback && (
           <div className={`drill-feedback ${feedback.kind}`}>
-            ✗ <RichText text={feedback.text} context={contextAt(session?.fen)} />
+            ✗ <RichText text={feedback.text} context={contextAt(session?.fen)} interactive />
           </div>
         )}
 
@@ -246,7 +246,7 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
               {LABEL_TEXT[latest.label] && <span className="label-text"> · {LABEL_TEXT[latest.label]}</span>}
             </h3>
             <p>
-              <RichText text={latest.explanation} context={contextAt(latest.fen)} />
+              <RichText text={latest.explanation} context={contextAt(latest.fen)} interactive />
             </p>
           </section>
         )}
@@ -285,7 +285,7 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
               <strong>
                 <PlyMove ply={i} san={m.san} label={m.label} />
               </strong>{' '}
-              <RichText text={m.explanation} context={contextAt(m.fen)} />
+              <RichText text={m.explanation} context={contextAt(m.fen)} interactive />
             </li>
           ))}
         </ol>

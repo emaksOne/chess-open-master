@@ -58,4 +58,26 @@ describe('toBoardDecorations', () => {
     const tree = { highlights: [{ square: 'e4' as const, color: 'blue' as const }] };
     expect(toBoardDecorations(tree, {}, null)).toEqual(toBoardDecorations(tree, {}));
   });
+
+  it('draws the hover hint on top of the other layers, its arrow kinds in different colours', () => {
+    const tree = { arrows: [{ from: 'g1' as const, to: 'f3' as const, color: 'green' as const }], highlights: [{ square: 'f3' as const, color: 'blue' as const }] };
+    const without = toBoardDecorations(tree, {});
+    const { arrows, squareStyles } = toBoardDecorations(tree, {}, null, {
+      highlights: ['f3'],
+      arrows: [
+        { from: 'g1', to: 'f3', kind: 'move' },
+        { from: 'f3', to: 'e5', kind: 'attack' },
+        { from: 'c6', to: 'e5', kind: 'attacker' },
+      ],
+    });
+    expect(arrows.slice(0, 1)).toEqual(without.arrows);
+    expect(arrows.slice(1).map((a) => [a.startSquare, a.endSquare])).toEqual([
+      ['g1', 'f3'],
+      ['f3', 'e5'],
+      ['c6', 'e5'],
+    ]);
+    expect(new Set(arrows.slice(1).map((a) => a.color)).size).toBe(3);
+    expect(squareStyles.f3).toMatchObject(without.squareStyles.f3);
+    expect(squareStyles.f3).not.toEqual(without.squareStyles.f3);
+  });
 });
