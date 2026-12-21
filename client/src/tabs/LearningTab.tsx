@@ -7,13 +7,10 @@ import { findLine, resolvePath } from '../logic/tree';
 import { getTree } from '../logic/trees';
 import { GOAL_TEXT, LABEL_TEXT } from './labels';
 import { PlyMove, RichText } from '../notation/Notation';
+import { useKeyActions } from './keys';
 import { LineList } from './LineList';
 import { MoveLegend } from './MoveLegend';
 import type { TabProps } from './types';
-
-function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
-}
 
 /** Learning tab: step through the repertoire tree with explanations and annotations. */
 export function LearningTab({ opening, role, colour, lineId }: TabProps) {
@@ -37,29 +34,15 @@ export function LearningTab({ opening, role, colour, lineId }: TabProps) {
   const selected = choice ?? nav.defaultBranch;
   const stepForward = () => go((n) => n.next(selected ?? undefined));
 
-  const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {});
-  keyHandler.current = (e) => {
-    if (isTyping(e.target) || e.altKey || e.ctrlKey || e.metaKey) return;
-    const actions: Record<string, () => void> = {
-      ArrowRight: stepForward,
-      ArrowLeft: () => go((n) => n.prev()),
-      Home: () => go((n) => n.toStart()),
-      End: () => go((n) => n.toEnd()),
-      ArrowDown: () => nav.branches.length > 1 && setChoice(((selected ?? 0) + 1) % nav.branches.length),
-      ArrowUp: () =>
-        nav.branches.length > 1 && setChoice(((selected ?? 0) - 1 + nav.branches.length) % nav.branches.length),
-    };
-    const action = actions[e.key];
-    if (action) {
-      e.preventDefault();
-      action();
-    }
-  };
-  useEffect(() => {
-    const listener = (e: KeyboardEvent) => keyHandler.current(e);
-    window.addEventListener('keydown', listener);
-    return () => window.removeEventListener('keydown', listener);
-  }, []);
+  useKeyActions({
+    ArrowRight: stepForward,
+    ArrowLeft: () => go((n) => n.prev()),
+    Home: () => go((n) => n.toStart()),
+    End: () => go((n) => n.toEnd()),
+    ArrowDown: () => nav.branches.length > 1 && setChoice(((selected ?? 0) + 1) % nav.branches.length),
+    ArrowUp: () =>
+      nav.branches.length > 1 && setChoice(((selected ?? 0) - 1 + nav.branches.length) % nav.branches.length),
+  });
 
   const { position, branches } = nav;
   const ply = nav.path.length - 1;

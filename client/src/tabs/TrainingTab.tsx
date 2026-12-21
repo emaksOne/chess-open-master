@@ -10,11 +10,22 @@ import {
   type DrillSession,
   type PlayedMove,
 } from '../logic/drill';
+import {
+  LIVE,
+  canStepBack,
+  canStepForward,
+  jumpTo,
+  shownIndex,
+  stepBack,
+  stepForward,
+  type ReviewView,
+} from '../logic/moveReview';
 import { createStatsStore, type StatsStore } from '../logic/statsStore';
 import type { MentionContext } from '../logic/notation';
 import { resolvePath, type Goal } from '../logic/tree';
 import { getTree } from '../logic/trees';
 import { PlyMove, RichText } from '../notation/Notation';
+import { useKeyActions } from './keys';
 import { GOAL_TEXT, LABEL_TEXT } from './labels';
 import type { TabProps } from './types';
 
@@ -41,6 +52,8 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
   const [revealed, setRevealed] = useState<{ ply: number; san: string; from: Square; to: Square } | null>(null);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  // Which played move the board shows (◀ / ▶). A view only: the drill is never touched.
+  const [view, setView] = useState<ReviewView>(LIVE);
 
   const { setPosition } = useBoard();
   const setPositionRef = useRef(setPosition);
@@ -53,10 +66,8 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
   };
   useEffect(() => clearTimers, []);
 
-  const show = (move: PlayedMove, extra?: Annotation) => {
-    setPositionRef.current(move.fen, move.moveHistory, mergeAnnotations(move.annotation, extra));
-    setPlayed((p) => [...p, move]);
-  };
+  /** Adds a played move; the board follows it (see the board effect below). */
+  const show = (move: PlayedMove) => setPlayed((p) => [...p, move]);
 
   /** Shows `moves` one by one, ~400 ms apart, then runs `done`. */
   const animate = (moves: PlayedMove[], done?: () => void) => {
@@ -93,7 +104,7 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
     setRevealed(null);
     setResult(null);
     setPending(false);
-    setPositionRef.current(startFen(), [], {});
+    setView(LIVE); // a view left from the last drill could fit the new move list
     animate(next.openingMoves);
   };
 
@@ -112,15 +123,6 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
     if (outcome.kind === 'rejected') {
       setFeedback({ kind: 'error', text: outcome.reason });
       setHint({ level: outcome.hintLevel, square: outcome.hintSquare });
-      const last = played[played.length - 1];
-      const highlight: Annotation = outcome.hintSquare
-        ? { highlights: [{ square: outcome.hintSquare, color: 'blue' }] }
-        : {};
-      setPositionRef.current(
-        outcome.session.fen,
-        outcome.session.moveHistory,
-        mergeAnnotations(last?.annotation ?? {}, highlight),
-      );
       return false;
     }
 
@@ -151,24 +153,62 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
   const dropRef = useRef(handleDrop);
   dropRef.current = handleDrop;
   const stableDrop = useCallback<PieceDropHandler>((m) => dropRef.current(m), []);
+  const shown = shownIndex(view, played.length);
+  const viewed = shown === null ? undefined : played[shown];
+  // Looking at an earlier move rather than the live position.
+  const reviewing = shown !== null && shown < played.length - 1;
+
   // The board takes moves only on the user's turn: not while the opening moves or the
-  // computer's reply animate, and not once the drill has ended.
+  // computer's reply animate, not while reviewing earlier moves, and not once the drill has ended.
   const yourTurn = session !== null && !session.finished && !pending;
-  usePieceDropHandler(yourTurn ? stableDrop : null);
+  usePieceDropHandler(yourTurn && !reviewing ? stableDrop : null);
+
+  // The board shows the viewed move. Live, it also shows the hint highlight and the revealed
+  // move, which belong to the live position only.
+  useEffect(() => {
+    if (reviewing && viewed) {
+      setPositionRef.current(viewed.fen, viewed.moveHistory, viewed.annotation);
+      return;
+    }
+    const live: Annotation = {
+      highlights: hint.square && !revealed ? [{ square: hint.square, color: 'blue' }] : [],
+      arrows: revealed ? [{ from: revealed.from, to: revealed.to, color: 'green' }] : [],
+    };
+    if (viewed) setPositionRef.current(viewed.fen, viewed.moveHistory, mergeAnnotations(viewed.annotation, live));
+    else setPositionRef.current(startFen(), [], live);
+  }, [reviewing, viewed, hint, revealed]);
+
+  // Stepping is disabled while moves animate, so the animation and the review never fight over the board.
+  const review = (update: (v: ReviewView, count: number) => ReviewView) => {
+    if (!pending) setView((v) => update(v, played.length));
+  };
+  const backDisabled = pending || !canStepBack(view, played.length);
+  const forwardDisabled = pending || !canStepForward(view, played.length);
+  useKeyActions({
+    ArrowLeft: () => review(stepBack),
+    ArrowRight: () => review(stepForward),
+    Home: () => review((_, n) => jumpTo(0, n)),
+    End: () => review(() => LIVE),
+  });
+
+  // Keep the viewed row of the move log in sight (scrolls the log only, not the page).
+  const movesRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const list = movesRef.current;
+    const row = shown === null ? null : (list?.children[shown] as HTMLElement | undefined);
+    if (!list || !row) return;
+    const top = row.offsetTop; // the list is the rows' offset parent
+    if (top < list.scrollTop) list.scrollTop = top;
+    else if (top + row.offsetHeight > list.scrollTop + list.clientHeight)
+      list.scrollTop = top + row.offsetHeight - list.clientHeight;
+  }, [shown, played.length]);
 
   const onShowMove = () => {
     if (!session) return;
     const move = revealMove(session);
     setRevealed({ ...move, ply: session.moveHistory.length });
-    const last = played[played.length - 1];
-    setPositionRef.current(
-      session.fen,
-      session.moveHistory,
-      mergeAnnotations(last?.annotation ?? {}, { arrows: [{ from: move.from, to: move.to, color: 'green' }] }),
-    );
   };
 
-  const latest = played[played.length - 1];
   // Piece mentions take their colour from the position the text belongs to, then from the line's end.
   const lineFinalFen = useMemo(
     () => (session ? resolvePath(tree, session.line.path).fen : undefined),
@@ -181,6 +221,29 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
     <div className="tab-layout">
       <div className="learning-main">
         <Board orientation={colour} />
+        <div className="nav-controls">
+          <button type="button" title="First move (Home)" disabled={backDisabled} onClick={() => review((_, n) => jumpTo(0, n))}>
+            ⏮
+          </button>
+          <button type="button" title="Previous move (←)" disabled={backDisabled} onClick={() => review(stepBack)}>
+            ◀
+          </button>
+          <button type="button" title="Next move (→)" disabled={forwardDisabled} onClick={() => review(stepForward)}>
+            ▶
+          </button>
+          <button type="button" title="Back to the game (End)" disabled={forwardDisabled} onClick={() => review(() => LIVE)}>
+            ⏭
+          </button>
+        </div>
+
+        {reviewing && viewed && (
+          <div className="drill-status reviewing">
+            <span>
+              Reviewing move <PlyMove ply={viewed.moveHistory.length - 1} san={viewed.san} label={viewed.label} /> —
+              press ▶ or → to step forward, ⏭ or End to return to the game.
+            </span>
+          </div>
+        )}
 
         {result ? (
           <section className="result-card">
@@ -211,7 +274,7 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
               </button>
             </div>
           </section>
-        ) : (
+        ) : reviewing ? null : (
           <div className="drill-status">
             {pending ? (
               <span className="placeholder">Computer is moving…</span>
@@ -233,20 +296,20 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
           </div>
         )}
 
-        {feedback && (
+        {feedback && !reviewing && (
           <div className={`drill-feedback ${feedback.kind}`}>
             ✗ <RichText text={feedback.text} context={contextAt(session?.fen)} interactive />
           </div>
         )}
 
-        {latest && (
+        {viewed && (
           <section className="explanation">
-            <h3 className={`label-${latest.label}`}>
-              <PlyMove ply={latest.moveHistory.length - 1} san={latest.san} label={latest.label} />
-              {LABEL_TEXT[latest.label] && <span className="label-text"> · {LABEL_TEXT[latest.label]}</span>}
+            <h3 className={`label-${viewed.label}`}>
+              <PlyMove ply={viewed.moveHistory.length - 1} san={viewed.san} label={viewed.label} />
+              {LABEL_TEXT[viewed.label] && <span className="label-text"> · {LABEL_TEXT[viewed.label]}</span>}
             </h3>
             <p>
-              <RichText text={latest.explanation} context={contextAt(latest.fen)} interactive />
+              <RichText text={viewed.explanation} context={contextAt(viewed.fen)} interactive />
             </p>
           </section>
         )}
@@ -279,12 +342,17 @@ export function TrainingTab({ opening, role, colour, openInLearning }: TabProps)
             {session.mistakes > 0 && <span className="result-mistakes"> · mistakes: {session.mistakes}</span>}
           </p>
         )}
-        <ol className="drill-moves">
+        <ol className="drill-moves" ref={movesRef}>
           {played.map((m, i) => (
-            <li key={i} className={`label-${m.label}`}>
-              <strong>
-                <PlyMove ply={i} san={m.san} label={m.label} />
-              </strong>{' '}
+            <li key={i} className={`label-${m.label}${i === shown ? ' current' : ''}`}>
+              <button
+                type="button"
+                className="line-move"
+                title="Show this move on the board"
+                onClick={() => review((_, n) => jumpTo(i, n))}
+              >
+                <PlyMove ply={m.moveHistory.length - 1} san={m.san} label={m.label} />
+              </button>{' '}
               <RichText text={m.explanation} context={contextAt(m.fen)} interactive />
             </li>
           ))}
@@ -301,8 +369,7 @@ function startFen(): string {
   return 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 }
 
-function mergeAnnotations(a: Annotation, b?: Annotation): Annotation {
-  if (!b) return a;
+function mergeAnnotations(a: Annotation, b: Annotation): Annotation {
   return {
     arrows: [...(a.arrows ?? []), ...(b.arrows ?? [])],
     highlights: [...(a.highlights ?? []), ...(b.highlights ?? [])],
