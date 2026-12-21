@@ -55,7 +55,7 @@ export function tokenizeText(text: string): TextSegment[] {
   let pairedWith: { number: string; end: number } | null = null;
   for (const m of text.matchAll(MOVE)) {
     const [whole, number, separator, san] = m;
-    const pairs = pairedWith !== null && /^\s+$/.test(text.slice(pairedWith.end, m.index));
+    const pairs: boolean = pairedWith !== null && /^\s+$/.test(text.slice(pairedWith.end, m.index));
     let move: MoveParts | null = null;
     if (number !== undefined && separator === '.') {
       move = { prefix: `${number}.`, side: 'white', piece: pieceOf(san), san };
