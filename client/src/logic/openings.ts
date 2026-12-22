@@ -12,7 +12,7 @@ export function turnColour(turn: 'w' | 'b'): Colour {
   return turn === 'w' ? 'white' : 'black';
 }
 export type Role = 'plays' | 'faces';
-export type OpeningId = 'vienna' | 'caro-kann' | 'italian' | 'queens-gambit' | 'scotch';
+export type OpeningId = 'vienna' | 'caro-kann' | 'italian' | 'queens-gambit' | 'scotch' | 'sicilian';
 
 export type Opening = {
   id: OpeningId;
@@ -27,6 +27,7 @@ export const OPENINGS: readonly Opening[] = [
   { id: 'italian', name: 'Italian Game', playedBy: 'white' },
   { id: 'queens-gambit', name: "Queen's Gambit", playedBy: 'white' },
   { id: 'scotch', name: 'Scotch Game', playedBy: 'white' },
+  { id: 'sicilian', name: 'Sicilian Defense', playedBy: 'black' },
 ];
 
 export const ROLES: readonly { id: Role; label: string }[] = [
