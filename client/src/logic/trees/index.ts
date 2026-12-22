@@ -10,6 +10,8 @@ import { italianFaces } from './italian-faces';
 import { italianPlays } from './italian-plays';
 import { queensGambitFaces } from './queens-gambit-faces';
 import { queensGambitPlays } from './queens-gambit-plays';
+import { scotchFaces } from './scotch-faces';
+import { scotchPlays } from './scotch-plays';
 import { viennaFaces } from './vienna-faces';
 import { viennaPlays } from './vienna-plays';
 
@@ -22,6 +24,8 @@ const TREES: readonly RepertoireTree[] = [
   italianFaces,
   queensGambitPlays,
   queensGambitFaces,
+  scotchPlays,
+  scotchFaces,
 ];
 
 const BY_KEY = new Map(TREES.map((t) => [selectionKey(t.opening, t.role), t]));

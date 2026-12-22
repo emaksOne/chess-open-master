@@ -1,6 +1,6 @@
 # Chess Opening Trainer
 
-A local, single-user web app that teaches and drills four chess openings — **Vienna Gambit**, **Caro-Kann Defense**, **Italian Game** and **Queen’s Gambit** — from either side of the board.
+A local, single-user web app that teaches and drills five chess openings — **Vienna Gambit**, **Caro-Kann Defense**, **Italian Game**, **Queen’s Gambit** and **Scotch Game** — from either side of the board.
 
 - **Pick an opening and a role** in the right panel: *I play it* or *I face it*. Your colour follows from that choice (e.g. Vienna + "I face it" → Black), and the board is shown from your side.
 - **Learning tab:** step through a curated move tree for the opening.
